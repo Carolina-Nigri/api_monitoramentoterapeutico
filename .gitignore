@@ -1,0 +1,49 @@
+# Build results
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+
+# Visual Studio local files
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Rider IDE
+.idea/
+*.sln.iml
+
+# Logs
+*.log
+
+# NuGet Packages
+*.nupkg
+packages/
+.nuget/
+
+# Test results
+TestResults/
+
+# User-specific files
+*.userprefs
+
+# Publish outputs
+publish/
+*.pubxml
+*.publishproj
+
+# ASP.NET
+wwwroot/
+
+# Temporary files
+*.tmp
+*.temp
+~$*
+
+# Cache files
+*.cache
+
+# Visual Studio Code settings
+.vscode/
+
