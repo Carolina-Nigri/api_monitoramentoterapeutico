@@ -60,7 +60,7 @@ namespace MonitoramentoTerapeutico
 
             app.UseRouting();
 
-            app.UseCors("AllowReactApp");
+            //app.UseCors("AllowReactApp");
 
             app.UseAuthentication();
             app.UseAuthorization();
