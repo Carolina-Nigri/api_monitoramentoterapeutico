@@ -1,0 +1,7 @@
+﻿namespace MonitoramentoTerapeutico.Shared.Interfaces
+{
+    public interface IApplicationSettings
+    {
+        string FrontEndUrl { get; }
+    }
+}

@@ -1,0 +1,72 @@
+﻿using Autofac;
+
+namespace MonitoramentoTerapeutico
+{
+    public class Startup
+    {
+        public IConfiguration Configuration { get; }
+        private readonly ApplicationSettings _configuracaoAplicacao;
+
+        public Startup(IConfiguration configuration)
+        {
+            Configuration = configuration;
+            _configuracaoAplicacao = new ApplicationSettings(Configuration);
+        }
+
+        // Aqui é onde você adiciona os serviços padrão do ASP.NET
+        public void ConfigureServices(IServiceCollection services)
+        {
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowReactApp", builder =>
+                {
+                    builder.WithOrigins(_configuracaoAplicacao.FrontEndUrl)
+                           .AllowAnyHeader()
+                           .AllowAnyMethod();
+                });
+            });
+
+            services.AddControllers();
+            services.AddEndpointsApiExplorer();
+            services.AddSwaggerGen();
+
+            // Exemplo de Auth, CORS, etc.
+            services.AddAuthentication();
+            services.AddAuthorization();
+        }
+
+        // Aqui você configura o container do Autofac
+        public void ConfigureContainer(ContainerBuilder builder)
+        {
+            builder.RegisterModule(new IocModule());
+        }
+
+        // Configuração do pipeline HTTP
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            if ( env.IsDevelopment() )
+            {
+                app.UseSwagger();
+                app.UseSwaggerUI(c =>
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "API V1");
+                    c.RoutePrefix = string.Empty;
+                });
+            }
+
+            app.UseHttpsRedirection();
+
+            app.UseRouting();
+
+            app.UseCors("AllowReactApp");
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+            });
+        }
+    }
+}

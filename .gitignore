@@ -47,3 +47,4 @@ wwwroot/
 # Visual Studio Code settings
 .vscode/
 
+.editorconfig
