@@ -18,13 +18,15 @@ namespace MonitoramentoTerapeutico
         {
             services.AddCors(options =>
             {
-                options.AddPolicy("AllowReactApp", builder =>
-                {
-                    builder.WithOrigins(_configuracaoAplicacao.FrontEndUrl)
-                           .AllowAnyHeader()
-                           .AllowAnyMethod();
-                });
-            });
+            //services.AddCors(options =>
+            //{
+            //    options.AddPolicy("AllowReactApp", builder =>
+            //    {
+            //        builder.WithOrigins(_configuracaoAplicacao.FrontEndUrl)
+            //               .AllowAnyHeader()
+            //               .AllowAnyMethod();
+            //    });
+            //});
 
             services.AddControllers();
             services.AddEndpointsApiExplorer();
