@@ -1,4 +1,5 @@
 ﻿using Autofac;
+using MonitoramentoTerapeutico.Shared.Interfaces;
 
 namespace MonitoramentoTerapeutico
 {
@@ -16,17 +17,17 @@ namespace MonitoramentoTerapeutico
         // Aqui é onde você adiciona os serviços padrão do ASP.NET
         public void ConfigureServices(IServiceCollection services)
         {
+            services.AddSingleton<IApplicationSettings>(_configuracaoAplicacao);
+
             services.AddCors(options =>
             {
-            //services.AddCors(options =>
-            //{
-            //    options.AddPolicy("AllowReactApp", builder =>
-            //    {
-            //        builder.WithOrigins(_configuracaoAplicacao.FrontEndUrl)
-            //               .AllowAnyHeader()
-            //               .AllowAnyMethod();
-            //    });
-            //});
+                options.AddPolicy("AllowReactApp", builder =>
+                {
+                    builder.WithOrigins(_configuracaoAplicacao.FrontEndUrl)
+                           .AllowAnyHeader()
+                           .AllowAnyMethod();
+                });
+            });
 
             services.AddControllers();
             services.AddEndpointsApiExplorer();
@@ -60,7 +61,7 @@ namespace MonitoramentoTerapeutico
 
             app.UseRouting();
 
-            //app.UseCors("AllowReactApp");
+            app.UseCors("AllowReactApp");
 
             app.UseAuthentication();
             app.UseAuthorization();
