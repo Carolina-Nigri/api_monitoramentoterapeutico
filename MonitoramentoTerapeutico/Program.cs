@@ -4,7 +4,7 @@ using MonitoramentoTerapeutico;
 
 var builder = WebApplication.CreateBuilder(args);
 
-if ( builder.Environment.IsProduction() )
+if ( !builder.Environment.IsDevelopment() )
 {
     var keyVaultName = builder.Configuration["KeyVaultName"];
     var keyVaultUri = new Uri($"https://{keyVaultName}.vault.azure.net/");
