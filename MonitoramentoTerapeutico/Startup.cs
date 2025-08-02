@@ -19,7 +19,7 @@ namespace MonitoramentoTerapeutico
         {
             services.AddSingleton<IApplicationSettings>(_configuracaoAplicacao);
 
-            var frontEndUrl = builder.Configuration["AppConfiguration:FrontEndUrl"];
+            var frontEndUrl = Configuration["AppConfiguration:FrontEndUrl"];
             Console.WriteLine($"[DEBUG] FrontEndUrl configurado: {frontEndUrl}");
 
             services.AddCors(options =>
