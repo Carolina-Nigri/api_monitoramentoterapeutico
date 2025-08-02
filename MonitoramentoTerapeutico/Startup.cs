@@ -19,6 +19,9 @@ namespace MonitoramentoTerapeutico
         {
             services.AddSingleton<IApplicationSettings>(_configuracaoAplicacao);
 
+            var frontEndUrl = builder.Configuration["AppConfiguration:FrontEndUrl"];
+            Console.WriteLine($"[DEBUG] FrontEndUrl configurado: {frontEndUrl}");
+
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowReactApp", builder =>
