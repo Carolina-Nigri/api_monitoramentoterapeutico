@@ -4,12 +4,12 @@ using MonitoramentoTerapeutico;
 
 var builder = WebApplication.CreateBuilder(args);
 
-if ( !builder.Environment.IsDevelopment() )
-{
+//if ( !builder.Environment.IsDevelopment() )
+//{
     var keyVaultName = builder.Configuration["KeyVaultName"];
     var keyVaultUri = new Uri($"https://{keyVaultName}.vault.azure.net/");
     builder.Configuration.AddAzureKeyVault(keyVaultUri, new DefaultAzureCredential());
-}
+//}
 
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 
