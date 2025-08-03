@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Shared.Interfaces;
 using System.Net.Mime;
 
 namespace MonitoramentoTerapeutico.Controllers
@@ -8,13 +9,20 @@ namespace MonitoramentoTerapeutico.Controllers
     [ApiController]
     public class PacientesController
     {
-        public PacientesController()
+        private readonly IApplicationLogger _logger;
+        public PacientesController(IApplicationLogger logger)
         {
+            _logger = logger;
         }
 
         [HttpGet("teste")]
         public object Teste()
         {
+            _logger.RegistrarEvento("[API] Teste", new Dictionary<string, string>
+            {
+                { "Mensagem", "Teste de log" },
+                { "DataHora", DateTime.UtcNow.ToString("o") }
+            });
             return new { resposta = "API" };
         }
     }

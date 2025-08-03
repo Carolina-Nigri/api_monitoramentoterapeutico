@@ -1,5 +1,8 @@
 ﻿using Autofac;
+using Microsoft.ApplicationInsights;
+using Microsoft.ApplicationInsights.Extensibility;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+using MonitoramentoTerapeutico.Shared;
 
 namespace MonitoramentoTerapeutico
 {
@@ -19,9 +22,6 @@ namespace MonitoramentoTerapeutico
         {
             services.AddSingleton<IApplicationSettings>(_configuracaoAplicacao);
 
-            var frontEndUrl = Configuration["AppConfiguration:FrontEndUrl"];
-            Console.WriteLine($"[DEBUG] FrontEndUrl configurado: {frontEndUrl}");
-
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowReactApp", builder =>
@@ -35,6 +35,19 @@ namespace MonitoramentoTerapeutico
             services.AddControllers();
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen();
+
+            services.AddSingleton<IApplicationLogger, ApplicationInsightsLogger>();
+            services.AddSingleton(_ =>
+            {
+                var config = new TelemetryConfiguration
+                {
+                    ConnectionString = _configuracaoAplicacao.AppInsightsConnectionString
+                };
+
+                return new TelemetryClient(config);
+            });
+            services.AddApplicationInsightsTelemetry(options =>
+                options.ConnectionString = _configuracaoAplicacao.AppInsightsConnectionString);
 
             // Exemplo de Auth, CORS, etc.
             services.AddAuthentication();

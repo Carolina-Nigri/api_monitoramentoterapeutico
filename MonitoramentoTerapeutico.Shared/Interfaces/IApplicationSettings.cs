@@ -3,5 +3,6 @@
     public interface IApplicationSettings
     {
         string FrontEndUrl { get; }
+        string AppInsightsConnectionString { get; }
     }
 }

@@ -1,4 +1,6 @@
 ﻿using Autofac;
+using MonitoramentoTerapeutico.Shared.Interfaces;
+using MonitoramentoTerapeutico.Shared;
 
 namespace MonitoramentoTerapeutico
 {
@@ -9,7 +11,7 @@ namespace MonitoramentoTerapeutico
             ConfigurarInjecoesApplicationLayer(builder);
             ConfigurarInjecoesDomainLayer(builder);
             ConfigurarInjecoesInfrastructureLayer(builder);
-            ConfigurarInjecoesCrossCutting(builder);
+            ConfigurarInjecoesShared(builder);
             ConfigurarInjecoesUtils(builder);
         }
 
@@ -75,9 +77,9 @@ namespace MonitoramentoTerapeutico
             //builder.RegisterType<XXXService>().As<IXXXService>();
         }
 
-        private static void ConfigurarInjecoesCrossCutting(ContainerBuilder builder)
+        private static void ConfigurarInjecoesShared(ContainerBuilder builder)
         {
-            //builder.RegisterType<ApplicationInsightsLogger>().As<IApplicationLogger>().SingleInstance();
+            builder.RegisterType<ApplicationInsightsLogger>().As<IApplicationLogger>().SingleInstance();
         }
 
         private static void ConfigurarInjecoesUtils(ContainerBuilder builder)

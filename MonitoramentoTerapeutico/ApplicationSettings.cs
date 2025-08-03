@@ -19,5 +19,6 @@ namespace MonitoramentoTerapeutico
         }
 
         public string FrontEndUrl => GetValueFromConfig<string>("FrontEndUrl");
+        public string AppInsightsConnectionString => GetValueFromConfig<string>("AppInsightsConnectionString");
     }
 }
