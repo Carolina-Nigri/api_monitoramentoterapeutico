@@ -59,4 +59,4 @@ steps:
     appType: 'webApp'
     appName: '$(webAppName)'
     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
-  environment: $(environment)
+    environment: '$(environment)'
