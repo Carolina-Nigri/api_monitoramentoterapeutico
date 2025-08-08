@@ -11,8 +11,8 @@ variables:
     value: 'monitoramentoterapeutico'
   - name: groupResourceNameQas
     value: 'SistemaMonitoramentoTerapeutico'
-  - name: environmentQas
-    value: 'api-monitoramentoterapeutico'
+  # - name: environmentQas
+  #   value: 'api-monitoramentoterapeutico'
   # - name: stagingSlotName
   #   value: 'staging'
   - group: 'api-monitoramentoterapeutico'
@@ -24,7 +24,7 @@ stages:
       - group: 'api-monitoramentoterapeutico'
     jobs:
       - deployment: Deploy
-        environment: $(environmentQas)
+        # environment: $(environmentQas)
         displayName: Deploy QA
         strategy:
           runOnce:
