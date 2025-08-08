@@ -5,11 +5,12 @@ pool:
   vmImage: 'windows-latest'
 
 variables:
+  - group: 'api-monitoramentoterapeutico'
   buildConfiguration: 'Release'
   webAppName: 'monitoramentoterapeutico'
   resourceGroupName: 'SistemaMonitoramentoTerapeutico'
   environment: 'api-monitoramentoterapeutico'
-
+  
 steps:
 - task: UseDotNet@2
   inputs:
