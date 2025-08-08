@@ -5,59 +5,132 @@ pool:
   vmImage: 'windows-latest'
 
 variables:
+  - name: buildConfiguration
+    value: 'Release'
+  - name: webAppNameQas
+    value: 'monitoramentoterapeutico'
+  - name: groupResourceNameQas
+    value: 'SistemaMonitoramentoTerapeutico'
+  - name: environmentQas
+    value: 'api-monitoramentoterapeutico'
+  # - name: stagingSlotName
+  #   value: 'staging'
   - group: 'api-monitoramentoterapeutico'
-  buildConfiguration: 'Release'
-  webAppName: 'monitoramentoterapeutico'
-  resourceGroupName: 'SistemaMonitoramentoTerapeutico'
-  environment: 'api-monitoramentoterapeutico'
-  
-steps:
-- task: UseDotNet@2
-  inputs:
-    packageType: 'sdk'
-    version: '9.0.x'
-    installationPath: $(Agent.ToolsDirectory)/dotnet
 
-- task: DotNetCoreCLI@2
-  displayName: 'Restore NuGet packages'
-  inputs:
-    command: 'restore'
-    projects: '**/*.csproj'
+stages:
+  - stage: Deploy_QA
+    displayName: Deploy QA
+    variables:
+      - group: 'api-monitoramentoterapeutico'
+    jobs:
+      - deployment: Deploy
+        environment: $(environmentQas)
+        displayName: Deploy QA
+        pool:
+          name: windows-latest
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: UseDotNet@2
+                  displayName: 'Install .NET 9 SDK'
+                  inputs:
+                    packageType: 'sdk'
+                    version: '9.0.x'
+                    installationPath: $(Agent.ToolsDirectory)/dotnet
 
-- task: DotNetCoreCLI@2
-  displayName: 'Build'
-  inputs:
-    command: 'build'
-    projects: '**/*.csproj'
-    arguments: '--configuration $(buildConfiguration)'
+                - task: DotNetCoreCLI@2
+                  displayName: 'Restore NuGet packages'
+                  inputs:
+                    command: 'restore'
+                    projects: '**/*.csproj'
 
-- task: DotNetCoreCLI@2
-  displayName: 'Test'
-  inputs:
-    command: 'test'
-    projects: '**/*Tests.csproj'
-    arguments: '--configuration $(buildConfiguration) --no-build'
+                - task: DotNetCoreCLI@2
+                  displayName: 'Build'
+                  inputs:
+                    command: 'build'
+                    projects: '**/*.csproj'
+                    arguments: '--configuration $(buildConfiguration)'
 
-- task: DotNetCoreCLI@2
-  displayName: 'Publish'
-  inputs:
-    command: 'publish'
-    publishWebProjects: true
-    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
-    zipAfterPublish: true
+                - task: DotNetCoreCLI@2
+                  displayName: 'Test'
+                  inputs:
+                    command: 'test'
+                    projects: '**/*Tests.csproj'
+                    arguments: '--configuration $(buildConfiguration) --no-build'
 
-- task: PublishBuildArtifacts@1
-  displayName: 'Publish Artifact'
-  inputs:
-    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    ArtifactName: 'drop'
-    publishLocation: 'Container'
+                - task: DotNetCoreCLI@2
+                  displayName: 'Publish'
+                  inputs:
+                    command: 'publish'
+                    publishWebProjects: true
+                    arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)'
+                    zipAfterPublish: true
 
-- task: AzureWebApp@1
-  displayName: 'Deploy to Azure Web App'
-  inputs:
-    azureSubscription: 'AzureServiceConnection'
-    appType: 'webApp'
-    appName: '$(webAppName)'
-    package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
-    environment: '$(environment)'
+                - task: PublishBuildArtifacts@1
+                  displayName: 'Publish Artifact'
+                  inputs:
+                    PathtoPublish: '$(Build.ArtifactStagingDirectory)'
+                    ArtifactName: 'drop'
+                    publishLocation: 'Container'
+
+                - task: AzureWebApp@1
+                  displayName: 'Deploy to Azure Web App'
+                  inputs:
+                    azureSubscription: 'AzureServiceConnection'
+                    appType: 'webApp'
+                    appName: '$(webAppName)'
+                    package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
+                    environment: '$(environment)'
+
+                # - task: AzureAppServiceManage@0
+                #   displayName: 'Stop Azure App Service: $(webAppNameQas)'
+                #   inputs:
+                #     azureSubscription: $(azureSubscriptionQas)
+                #     Action: 'Stop Azure App Service'
+                #     WebAppName: $(webAppNameQas)
+                #     SpecifySlotOrASE: true
+                #     ResourceGroupName: $(groupResourceNameQas)
+                #     Slot: $(stagingSlotName)
+
+                # - task: AzureRmWebAppDeployment@4
+                #   displayName: 'Azure App Service Deploy: $(webAppNameQas)'
+                #   inputs:
+                #     azureSubscription: $(azureSubscriptionQas)
+                #     WebAppName: $(webAppNameQas)
+                #     deployToSlotOrASE: true
+                #     ResourceGroupName: $(groupResourceNameQas)
+                #     SlotName: $(stagingSlotName)
+                #     AppSettings: '-ASPNETCORE_ENVIRONMENT Staging'
+                #     JSONFiles: |
+                #       **/appsettings.Staging.json
+                #       **/appsettings.json
+                #     packageForLinux: '$(Build.ArtifactStagingDirectory)/**/*.zip'
+
+                # - task: AzureAppServiceManage@0
+                #   displayName: 'Start Azure App Service: $(webAppNameQas)'
+                #   inputs:
+                #     azureSubscription: $(azureSubscriptionQas)
+                #     Action: 'Start Azure App Service'
+                #     WebAppName: $(webAppNameQas)
+                #     SpecifySlotOrASE: true
+                #     ResourceGroupName: $(groupResourceNameQas)
+                #     Slot: $(stagingSlotName)
+
+                # - task: AzureAppServiceManage@0
+                #   displayName: 'Swap Azure App Service: $(webAppNameQas)'
+                #   inputs:
+                #     azureSubscription: $(azureSubscriptionQas)
+                #     WebAppName: $(webAppNameQas)
+                #     ResourceGroupName: $(groupResourceNameQas)
+                #     SourceSlot: $(stagingSlotName)
+
+                # - task: AzureAppServiceManage@0
+                #   displayName: 'Stop Azure App Service: $(webAppNameQas) (staging)'
+                #   inputs:
+                #     azureSubscription: $(azureSubscriptionQas)
+                #     Action: 'Stop Azure App Service'
+                #     WebAppName: $(webAppNameQas)
+                #     SpecifySlotOrASE: true
+                #     ResourceGroupName: $(groupResourceNameQas)
+                #     Slot: $(stagingSlotName)
