@@ -30,11 +30,11 @@ stages:
             deploy:
               steps:
                 - checkout: self
-  
-                 - script: |
-                      echo "Verificando variáveis disponíveis:"
-                      echo "FrontEndUrl: $(AppConfiguration.FrontEndUrl)"
-                    displayName: 'Diagnóstico de Variáveis'
+
+                - script: |
+                    echo "Verificando variáveis disponíveis:"
+                    echo "FrontEndUrl: $(AppConfiguration.FrontEndUrl)"
+                  displayName: 'Diagnóstico de Variáveis'
 
                 - task: UseDotNet@2
                   displayName: 'Install .NET 9 SDK'
@@ -86,11 +86,11 @@ stages:
                     appName: '$(webAppNameQas)'
                     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
                     appSettings: |
-                      -ASPNETCORE_ENVIRONMENT Production
-                      -ASPNETCORE_LOGGING__CONSOLE__DISABLECOLORS true
-                      -ASPNETCORE_LOGGING__LOGLEVEL__DEFAULT Information
-                      -AppConfiguration:FrontEndUrl "$(AppConfiguration.FrontEndUrl)"
-                      -AppConfiguration:AppInsightsConnectionString "$(AppConfiguration.AppInsightsConnectionString)"
+                       ASPNETCORE_ENVIRONMENT=Production
+                       ASPNETCORE_LOGGING__CONSOLE__DISABLECOLORS=true
+                       ASPNETCORE_LOGGING__LOGLEVEL__DEFAULT=Information
+                       AppConfiguration:FrontEndUrl="$(AppConfiguration.FrontEndUrl)"
+                       AppConfiguration:AppInsightsConnectionString="$(AppConfiguration.AppInsightsConnectionString)"
                     JSONFiles: |
                       **/appsettings.Production.json
                       **/appsettings.json
