@@ -18,7 +18,7 @@ namespace MonitoramentoTerapeutico
                 .GetValue<TType>(key);
         }
 
-        public string FrontEndUrl => "https://brave-sky-09a54690f.1.azurestaticapps.net";
+        public string FrontEndUrl => GetValueFromConfig<string>("FrontEndUrl");
         public string AppInsightsConnectionString => GetValueFromConfig<string>("AppInsightsConnectionString");
     }
 }
