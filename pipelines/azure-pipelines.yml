@@ -32,9 +32,9 @@ stages:
                 - checkout: self
 
                 - script: |
-                    echo "Verificando variáveis disponíveis:"
+                    echo "Verificando variaveis disponiveis:"
                     echo "FrontEndUrl: $(AppConfiguration.FrontEndUrl)"
-                  displayName: 'Diagnóstico de Variáveis'
+                  displayName: 'Diagnostico de Variaveis'
 
                 - task: UseDotNet@2
                   displayName: 'Install .NET 9 SDK'
@@ -85,15 +85,31 @@ stages:
                     appType: 'webApp'
                     appName: '$(webAppNameQas)'
                     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
-                    appSettings: |
-                       ASPNETCORE_ENVIRONMENT=Production
-                       ASPNETCORE_LOGGING__CONSOLE__DISABLECOLORS=true
-                       ASPNETCORE_LOGGING__LOGLEVEL__DEFAULT=Information
-                       AppConfiguration:FrontEndUrl="$(AppConfiguration.FrontEndUrl)"
-                       AppConfiguration:AppInsightsConnectionString="$(AppConfiguration.AppInsightsConnectionString)"
+                    appSettings: >-
+                      -ASPNETCORE_ENVIRONMENT Production 
+                      -ASPNETCORE_LOGGING__CONSOLE__DISABLECOLORS true 
+                      -ASPNETCORE_LOGGING__LOGLEVEL__DEFAULT Information 
+                      -AppConfiguration:FrontEndUrl $(AppConfiguration.FrontEndUrl) 
+                      -AppConfiguration:AppInsightsConnectionString $(AppConfiguration.AppInsightsConnectionString)
                     JSONFiles: |
                       **/appsettings.Production.json
                       **/appsettings.json
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
                 # - task: AzureAppServiceManage@0
                 #   displayName: 'Stop Azure App Service: $(webAppNameQas)'
