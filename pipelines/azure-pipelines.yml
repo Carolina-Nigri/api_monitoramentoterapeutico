@@ -78,7 +78,7 @@ stages:
                   inputs:
                     azureSubscription: 'AzureServiceConnection'
                     appType: 'webApp'
-                    appName: '$(webAppName)'
+                    appName: '$(webAppNameQas)'
                     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
                     environment: '$(environment)'
 
