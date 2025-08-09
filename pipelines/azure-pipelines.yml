@@ -79,6 +79,9 @@ stages:
                     azureSubscription: 'AzureServiceConnection'
                     appType: 'webApp'
                     appName: '$(webAppNameQas)'
+                    JSONFiles: |
+                          **/appsettings.Production.json
+                          **/appsettings.json
                     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
 
                 # - task: AzureAppServiceManage@0
