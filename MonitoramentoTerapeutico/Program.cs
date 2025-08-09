@@ -1,6 +1,10 @@
 using Autofac.Extensions.DependencyInjection;
 using Azure.Identity;
 using MonitoramentoTerapeutico;
+using System;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 
 var builder = WebApplication.CreateBuilder(args);
 

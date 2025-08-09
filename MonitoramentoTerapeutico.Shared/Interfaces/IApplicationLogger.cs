@@ -1,4 +1,7 @@
-﻿namespace MonitoramentoTerapeutico.Shared.Interfaces
+﻿using System;
+using System.Collections.Generic;
+
+namespace MonitoramentoTerapeutico.Shared.Interfaces
 {
     public interface IApplicationLogger
     {

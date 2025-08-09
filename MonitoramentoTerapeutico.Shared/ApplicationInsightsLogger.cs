@@ -1,5 +1,7 @@
 ﻿using Microsoft.ApplicationInsights;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+using System;
+using System.Collections.Generic;
 
 namespace MonitoramentoTerapeutico.Shared
 {

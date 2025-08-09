@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+using System;
+using System.Collections.Generic;
 using System.Net.Mime;
 
 namespace MonitoramentoTerapeutico.Controllers

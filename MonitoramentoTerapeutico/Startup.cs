@@ -3,6 +3,11 @@ using Microsoft.ApplicationInsights;
 using Microsoft.ApplicationInsights.Extensibility;
 using MonitoramentoTerapeutico.Shared.Interfaces;
 using MonitoramentoTerapeutico.Shared;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 
 namespace MonitoramentoTerapeutico
 {

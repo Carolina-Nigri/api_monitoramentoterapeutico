@@ -19,8 +19,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Do
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "4-Infra", "4-Infra", "{94EC7914-9071-4612-A00B-46BF85B8CE31}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Infra", "MonitoramentoTerapeutico.Infra\MonitoramentoTerapeutico.Infra.csproj", "{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shared", "Shared", "{61DFA0EB-AB09-414E-B238-DEB0CD53B7CB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Shared", "MonitoramentoTerapeutico.Shared\MonitoramentoTerapeutico.Shared.csproj", "{83620227-97E4-4235-A288-35682B21C5DC}"
@@ -29,6 +27,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		.editorconfig = .editorconfig
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Infra.DataPersistence", "MonitoramentoTerapeutico.Infra.DataPersistence\MonitoramentoTerapeutico.Infra.DataPersistence.csproj", "{74C06BEB-CE43-44C8-A03D-85AF7DC75121}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -88,18 +88,6 @@ Global
 		{CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE}.Release|x64.Build.0 = Release|Any CPU
 		{CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE}.Release|x86.ActiveCfg = Release|Any CPU
 		{CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE}.Release|x86.Build.0 = Release|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Debug|x64.Build.0 = Debug|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Debug|x86.Build.0 = Debug|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Release|Any CPU.Build.0 = Release|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Release|x64.ActiveCfg = Release|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Release|x64.Build.0 = Release|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Release|x86.ActiveCfg = Release|Any CPU
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11}.Release|x86.Build.0 = Release|Any CPU
 		{83620227-97E4-4235-A288-35682B21C5DC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{83620227-97E4-4235-A288-35682B21C5DC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{83620227-97E4-4235-A288-35682B21C5DC}.Debug|x64.ActiveCfg = Debug|Any CPU
@@ -112,6 +100,18 @@ Global
 		{83620227-97E4-4235-A288-35682B21C5DC}.Release|x64.Build.0 = Release|Any CPU
 		{83620227-97E4-4235-A288-35682B21C5DC}.Release|x86.ActiveCfg = Release|Any CPU
 		{83620227-97E4-4235-A288-35682B21C5DC}.Release|x86.Build.0 = Release|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Debug|x64.Build.0 = Debug|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Debug|x86.Build.0 = Debug|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Release|Any CPU.Build.0 = Release|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Release|x64.ActiveCfg = Release|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Release|x64.Build.0 = Release|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Release|x86.ActiveCfg = Release|Any CPU
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -121,8 +121,8 @@ Global
 		{2B75E01F-06D7-4680-B356-27C5208AE735} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 		{F6BEF87B-77CA-46E9-8BCB-A6BCF120ACB5} = {8C1AAA62-D0A1-4175-B8AC-1553C5498651}
 		{CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE} = {81CD0E17-8442-42E6-B83F-767C63495E21}
-		{4AB7DA3A-970B-499D-AFBF-8B6A0934EE11} = {94EC7914-9071-4612-A00B-46BF85B8CE31}
 		{83620227-97E4-4235-A288-35682B21C5DC} = {61DFA0EB-AB09-414E-B238-DEB0CD53B7CB}
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121} = {94EC7914-9071-4612-A00B-46BF85B8CE31}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {524B1E79-386E-47B2-A374-DD2453304FB9}

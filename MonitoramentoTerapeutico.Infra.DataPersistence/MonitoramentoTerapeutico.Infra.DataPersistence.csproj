@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="AzureTableStorage\Converters\" />
+    <Folder Include="AzureTableStorage\Interfaces\" />
+    <Folder Include="AzureTableStorage\TableEntities\" />
+  </ItemGroup>
+
+</Project>
