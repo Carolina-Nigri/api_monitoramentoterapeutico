@@ -15,7 +15,7 @@ variables:
     value: 'api-monitoramentoterapeutico'
   # - name: stagingSlotName
   #   value: 'staging'
-  # - group: 'api-monitoramentoterapeutico'
+  - group: 'api-monitoramentoterapeutico'
 
 stages:
   - stage: Deploy_QA
