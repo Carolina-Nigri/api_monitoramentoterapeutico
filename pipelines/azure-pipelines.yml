@@ -15,7 +15,7 @@ variables:
     value: 'api-monitoramentoterapeutico'
   # - name: stagingSlotName
   #   value: 'staging'
-  - group: 'api-monitoramentoterapeutico'
+  # - group: 'api-monitoramentoterapeutico'
 
 stages:
   - stage: Deploy_QA
@@ -80,7 +80,6 @@ stages:
                     appType: 'webApp'
                     appName: '$(webAppNameQas)'
                     package: '$(Build.ArtifactStagingDirectory)/**/*.zip'
-                    environment: '$(environment)'
 
                 # - task: AzureAppServiceManage@0
                 #   displayName: 'Stop Azure App Service: $(webAppNameQas)'
