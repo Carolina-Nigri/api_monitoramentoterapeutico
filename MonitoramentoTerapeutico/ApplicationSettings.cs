@@ -5,9 +5,11 @@ namespace MonitoramentoTerapeutico
     public class ApplicationSettings : IApplicationSettings
     {
         private readonly IConfiguration _configProvider;
+        private readonly IConfigurationSection _configApp;
 
         public ApplicationSettings(IConfiguration configProvider)
         {
+            _configApp = configProvider.GetSection("AppConfiguration");
             _configProvider = configProvider;
         }
 
@@ -18,7 +20,7 @@ namespace MonitoramentoTerapeutico
                 .GetValue<TType>(key);
         }
 
-        public string FrontEndUrl => "https://brave-sky-09a54690f.1.azurestaticapps.net";
+        public string FrontEndUrl => _configApp.GetValue<string>("FrontEndUrl");
         public string AppInsightsConnectionString => GetValueFromConfig<string>("AppInsightsConnectionString");
     }
 }
