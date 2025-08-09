@@ -90,21 +90,6 @@ stages:
                       **/appsettings.Production.json
                       **/appsettings.json
 
-                - task: PowerShell@2
-                  displayName: 'Verificar substituição de variáveis'
-                  inputs:
-                    targetType: 'inline'
-                    script: |
-                      $appSettingsPath = Get-ChildItem -Path "$(Build.ArtifactStagingDirectory)" -Recurse -Filter "appsettings.Production.json" | Select-Object -First 1 -ExpandProperty FullName
-                      if ($appSettingsPath) {
-                        Write-Host "Conteúdo do arquivo $appSettingsPath:"
-                        Get-Content -Path $appSettingsPath -Raw
-                      } else {
-                        Write-Host "Arquivo appsettings.Production.json não encontrado"
-                      }
-                    failOnStderr: true
-                  condition: succeededOrFailed()
-
 
 
 
