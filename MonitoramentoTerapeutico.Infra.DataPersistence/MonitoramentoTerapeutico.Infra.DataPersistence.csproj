@@ -5,9 +5,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="AzureTableStorage\Converters\" />
-    <Folder Include="AzureTableStorage\Interfaces\" />
-    <Folder Include="AzureTableStorage\TableEntities\" />
+    <PackageReference Include="Azure.Data.Tables" Version="12.11.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MonitoramentoTerapeutico.Domain\MonitoramentoTerapeutico.Domain.csproj" />
+    <ProjectReference Include="..\MonitoramentoTerapeutico.Shared\MonitoramentoTerapeutico.Shared.csproj" />
   </ItemGroup>
 
 </Project>

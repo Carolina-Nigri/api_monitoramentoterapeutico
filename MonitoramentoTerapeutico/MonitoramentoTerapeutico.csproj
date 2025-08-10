@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MonitoramentoTerapeutico.Shared\MonitoramentoTerapeutico.Shared.csproj" />
+    <ProjectReference Include="..\MonitoramentoTerapeutico.Application\MonitoramentoTerapeutico.Application.csproj" />
   </ItemGroup>
 
 </Project>

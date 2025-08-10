@@ -4,5 +4,6 @@
     {
         string FrontEndUrl { get; }
         string AppInsightsConnectionString { get; }
+        string AzureTableStorageConnectionString { get; }
     }
 }

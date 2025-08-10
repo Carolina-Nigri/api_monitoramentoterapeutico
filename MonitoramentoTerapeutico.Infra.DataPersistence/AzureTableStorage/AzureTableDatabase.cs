@@ -1,0 +1,87 @@
+﻿using Azure;
+using Azure.Data.Tables;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
+
+namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
+{
+    public class AzureTableDatabase : IAzureTableDatabase
+    {
+        private readonly IAzureTableFactory _tableFactory;
+
+        public AzureTableDatabase(IAzureTableFactory tableFactory)
+        {
+            _tableFactory = tableFactory;
+        }
+
+        public async Task<Response> InserirEntidadeAsync(string nomeTabela, ITableEntity entidade)
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+            return await table.AddEntityAsync(entidade);
+        }
+
+        public async Task<Response> InserirOuAtualizarEntidadeAsync(string nomeTabela, ITableEntity entidade)
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+            return await table.UpsertEntityAsync(entidade);
+        }
+
+        public async Task<Response> AtualizarEntidadeAsync(string nomeTabela, ITableEntity entidade)
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+            return await table.UpdateEntityAsync(entidade, ETag.All);
+        }
+
+        public async Task<Response> DeletarEntidadeAsync(string nomeTabela, ITableEntity entidade)
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+            return await table.DeleteEntityAsync(entidade.PartitionKey, entidade.RowKey);
+        }
+
+        public async Task<TEntity> BuscarEntidadeAsync<TEntity>(
+            string nomeTabela,
+            string partitionKey,
+            string rowKey
+        ) where TEntity : class, ITableEntity
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+
+            var result = await table.GetEntityIfExistsAsync<TEntity>(partitionKey, rowKey);
+            if ( result.HasValue )
+            {
+                return result.Value;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public async Task<List<TEntity>> BuscarTodasEntidadesAsync<TEntity>(
+            string nomeTabela,
+            Expression<Func<TEntity, bool>> query = null,
+            IEnumerable<string> select = null
+        ) where TEntity : class, ITableEntity
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+            var entities = new List<TEntity>();
+
+            AsyncPageable<TEntity> queryResult;
+
+            if ( query == null )
+                queryResult = table.QueryAsync<TEntity>();
+            else
+                queryResult = table.QueryAsync(query, null, select);
+
+            await foreach ( var item in queryResult )
+            {
+                entities.Add(item);
+            }
+
+            return entities;
+        }
+    }
+}

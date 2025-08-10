@@ -1,0 +1,27 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Application.Interfaces;
+using MonitoramentoTerapeutico.Domain.Models;
+using MonitoramentoTerapeutico.Shared.Interfaces;
+using System.Collections.Generic;
+using System.Net.Mime;
+using System.Threading.Tasks;
+
+namespace MonitoramentoTerapeutico.Controllers
+{
+    [Route("api/habilidades")]
+    [Produces(MediaTypeNames.Application.Json)]
+    [ApiController]
+    public class HabilidadesController(
+        IApplicationLogger logger,
+        IHabilidadesAppService habilidadesAppService)
+    {
+        private readonly IApplicationLogger _logger = logger;
+        private readonly IHabilidadesAppService _habilidadesAppService = habilidadesAppService;
+
+        [HttpGet("lista")]
+        public async Task<List<Habilidade>> BuscarListaHabilidades()
+        {
+            return await _habilidadesAppService.BuscarListaHabilidades();
+        }
+    }
+}
