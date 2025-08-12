@@ -1,0 +1,11 @@
+﻿using MonitoramentoTerapeutico.Domain.Models;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
+{
+    public interface IHabilidadesRepository
+    {
+        Task<List<Habilidade>> BuscarListaHabilidades();
+    }
+}

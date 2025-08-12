@@ -4,6 +4,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico", "MonitoramentoTerapeutico\MonitoramentoTerapeutico.csproj", "{9441363C-5918-4504-A191-05CE2E2C02FD}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F6BEF87B-77CA-46E9-8BCB-A6BCF120ACB5} = {F6BEF87B-77CA-46E9-8BCB-A6BCF120ACB5}
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Tests", "MonitoramentoTerapeutico.Tests\MonitoramentoTerapeutico.Tests.csproj", "{2B75E01F-06D7-4680-B356-27C5208AE735}"
 EndProject
@@ -12,10 +15,17 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2-Application", "2-Application", "{8C1AAA62-D0A1-4175-B8AC-1553C5498651}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Application", "MonitoramentoTerapeutico.Application\MonitoramentoTerapeutico.Application.csproj", "{F6BEF87B-77CA-46E9-8BCB-A6BCF120ACB5}"
+	ProjectSection(ProjectDependencies) = postProject
+		{74C06BEB-CE43-44C8-A03D-85AF7DC75121} = {74C06BEB-CE43-44C8-A03D-85AF7DC75121}
+		{CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE} = {CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE}
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "3-Domain", "3-Domain", "{81CD0E17-8442-42E6-B83F-767C63495E21}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Domain", "MonitoramentoTerapeutico.Domain\MonitoramentoTerapeutico.Domain.csproj", "{CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE}"
+	ProjectSection(ProjectDependencies) = postProject
+		{83620227-97E4-4235-A288-35682B21C5DC} = {83620227-97E4-4235-A288-35682B21C5DC}
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "4-Infra", "4-Infra", "{94EC7914-9071-4612-A00B-46BF85B8CE31}"
 EndProject
@@ -29,6 +39,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MonitoramentoTerapeutico.Infra.DataPersistence", "MonitoramentoTerapeutico.Infra.DataPersistence\MonitoramentoTerapeutico.Infra.DataPersistence.csproj", "{74C06BEB-CE43-44C8-A03D-85AF7DC75121}"
+	ProjectSection(ProjectDependencies) = postProject
+		{83620227-97E4-4235-A288-35682B21C5DC} = {83620227-97E4-4235-A288-35682B21C5DC}
+		{CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE} = {CAEEFCE3-CF1A-4CCC-A90C-8B1516D0BBBE}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

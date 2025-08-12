@@ -1,9 +1,22 @@
 ﻿using Autofac;
-using MonitoramentoTerapeutico.Shared.Interfaces;
+using Azure.Data.Tables;
+using MonitoramentoTerapeutico.Application;
+using MonitoramentoTerapeutico.Application.Interfaces;
+using MonitoramentoTerapeutico.Domain;
+using MonitoramentoTerapeutico.Domain.Interfaces;
+using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
+using MonitoramentoTerapeutico.Domain.Models;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Converters;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Interfaces;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
 using MonitoramentoTerapeutico.Shared;
+using MonitoramentoTerapeutico.Shared.Interfaces;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonitoramentoTerapeutico
 {
+    [ExcludeFromCodeCoverage]
     public class IocModule : Module
     {
         protected override void Load(ContainerBuilder builder)
@@ -17,8 +30,8 @@ namespace MonitoramentoTerapeutico
 
         private static void ConfigurarInjecoesApplicationLayer(ContainerBuilder builder)
         {
-            //builder.RegisterType<XXXAppService>().As<IXXXAppService>();
-            
+            builder.RegisterType<HabilidadesAppService>().As<IHabilidadesAppService>();
+
             // Converter
             //builder.RegisterType<RequestConverter>().As<IOneWayConverter<MeuRequest, Request>>();
         }
@@ -26,10 +39,10 @@ namespace MonitoramentoTerapeutico
         private static void ConfigurarInjecoesDomainLayer(ContainerBuilder builder)
         {
             // Repositories
-            //builder.RegisterType<MinhaTabelaAzureTable>().As<IMinhaTabelaRepository>();
+            builder.RegisterType<HabilidadesTableStorage>().As<IHabilidadesRepository>();
 
             // Services
-            //builder.RegisterType<MeuServiceService>().As<IMeuServiceService>();
+            builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
 
             // Data Agents
             //builder.RegisterType<XXXXXAgent>().As<IXXXXXAgent>();
@@ -43,18 +56,18 @@ namespace MonitoramentoTerapeutico
 
         private static void ConfigurarInjecoesDataPersistence(ContainerBuilder builder)
         {
-            //builder.Register(c =>
-            //{
-            //    var config = c.Resolve<IApplicationSettings>();
+            builder.Register(c =>
+            {
+                var config = c.Resolve<IApplicationSettings>();
 
-            //    return new TableServiceClient(
-            //        config.AzureTableStorageConnectionString);
+                return new TableServiceClient(
+                    config.AzureTableStorageConnectionString);
 
-            //}).As<TableServiceClient>().SingleInstance();
+            }).As<TableServiceClient>().SingleInstance();
 
-
-            //builder.RegisterType<AzureTableFactory>().As<IAzureTableFactory>();
-            //builder.RegisterType<AzureTableDatabase>().As<IAzureTableDatabase>();
+            builder.RegisterType<AzureTableFactory>().As<IAzureTableFactory>();
+            builder.RegisterType<AzureTableDatabase>().As<IAzureTableDatabase>();
+            builder.RegisterType<HabilidadeEntityConverter>().As<ITwoWayConverter<HabilidadeEntity, Habilidade>>();
         }
 
         private static void ConfigurarInjecoesDataAgents(ContainerBuilder builder)
