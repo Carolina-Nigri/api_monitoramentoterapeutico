@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,36 @@ namespace MonitoramentoTerapeutico.Controllers
                 { "DataHora", DateTime.UtcNow.ToString("o") }
             });
             return new { resposta = "API" };
+        }
+
+        [HttpGet("listar-pacientes")]
+        public List<Paciente> ListarPacientes([FromQuery] string usuarioId)
+        {
+            return new List<Paciente>
+            {
+                new Paciente
+                {
+                    Id = "1",
+                    TerapeutaId = "terapeuta1",
+                    Nome = "João da Silva",
+                    DataNascimento = "1990-01-01",
+                    Diagnostico = "Ansiedade",
+                    Observacoes = "Paciente em tratamento desde 2022.",
+                    DataCadastro = DateTime.UtcNow,
+                    Ativo = true
+                },
+                new Paciente
+                {
+                    Id = "2",
+                    TerapeutaId = "terapeuta2",
+                    Nome = "Eduardo da Silva",
+                    DataNascimento = "1990-01-01",
+                    Diagnostico = "Ansiedade",
+                    Observacoes = "Paciente em tratamento desde 2022.",
+                    DataCadastro = DateTime.UtcNow,
+                    Ativo = true
+                },
+            };
         }
     }
 }
