@@ -9,9 +9,9 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
         {
             return new HabilidadeAvaliada
             {
-                PacienteId = source.PartitionKey,
+                SessaoId = source.PartitionKey,
                 HabilidadeId = source.RowKey,
-                SessaoId = source.SessaoId,
+                PacienteId = source.PacienteId,
                 Acertos = source.Acertos,
                 Oportunidades = source.Oportunidades,
                 DataHora = source.DataHora
@@ -22,9 +22,9 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
         {
             return new HabilidadeAvaliadaEntity
             {
-                PartitionKey = source.PacienteId,
+                PartitionKey = source.SessaoId,
                 RowKey = source.HabilidadeId,
-                SessaoId = source.SessaoId,
+                PacienteId = source.PacienteId,
                 Acertos = source.Acertos,
                 Oportunidades = source.Oportunidades,
                 DataHora = source.DataHora
