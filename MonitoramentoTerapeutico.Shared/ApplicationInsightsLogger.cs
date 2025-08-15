@@ -5,18 +5,13 @@ using System.Collections.Generic;
 
 namespace MonitoramentoTerapeutico.Shared
 {
-    public class ApplicationInsightsLogger : IApplicationLogger
+    public class ApplicationInsightsLogger(TelemetryClient appInsightsClient) : IApplicationLogger
     {
-        private readonly TelemetryClient _appInsightsClient;
-
-        public ApplicationInsightsLogger(TelemetryClient appInsightsClient)
-        {
-            _appInsightsClient = appInsightsClient;
-        }
+        private readonly TelemetryClient _appInsightsClient = appInsightsClient;
 
         public void RegistrarEvento(string nomeEvento, IDictionary<string, string> payload = null)
         {
-            _appInsightsClient.TrackEvent(nomeEvento, payload);
+            _appInsightsClient.TrackEvent("[API] " + nomeEvento, payload);
         }
 
         public void RegistrarException(Exception exception, IDictionary<string, string> payload = null)

@@ -3,6 +3,7 @@ using Azure.Data.Tables;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 
@@ -82,6 +83,35 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             }
 
             return entities;
+        }
+
+        public async Task<IReadOnlyList<Response>> InserirEntidadesEmLoteAsync(string nomeTabela, IEnumerable<ITableEntity> entidades)
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+            var responses = new List<Response>();
+
+            var grupos = entidades.GroupBy(e => e.PartitionKey);
+
+            foreach ( var grupo in grupos )
+            {
+                var batch = new List<TableTransactionAction>();
+                foreach ( var entidade in grupo )
+                {
+                    batch.Add(new TableTransactionAction(TableTransactionActionType.Add, entidade));
+                }
+
+                foreach ( var lote in batch.Chunk(100) )
+                {
+                    var result = await table.SubmitTransactionAsync(lote);
+
+                    foreach ( var response in result.Value )
+                    {
+                        responses.Add(response);
+                    }
+                }
+            }
+
+            return responses;
         }
     }
 }
