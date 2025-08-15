@@ -1,8 +1,10 @@
-﻿using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
+﻿using Microsoft.Extensions.Logging;
+using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Interfaces;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -10,25 +12,62 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
 {
     public class HabilidadesTableStorage(
         IAzureTableDatabase database,
-        ITwoWayConverter<HabilidadeEntity, Habilidade> habilidadeConverter) : IHabilidadesRepository
+        IApplicationLogger logger,
+        ITwoWayConverter<HabilidadeEntity, Habilidade> habilidadeConverter,
+        ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada> habilidadeAvaliadaConverter) : IHabilidadesRepository
     {
         private readonly IAzureTableDatabase _database = database;
+        private readonly IApplicationLogger _logger = logger;
         private readonly ITwoWayConverter<HabilidadeEntity, Habilidade> _habilidadeConverter = habilidadeConverter;
+        private readonly ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada> _habilidadeAvaliadaConverter = habilidadeAvaliadaConverter;
 
         public async Task<List<Habilidade>> BuscarListaHabilidades()
         {
-            var listaEntities = await _database.BuscarTodasEntidadesAsync<HabilidadeEntity>(
-                typeof(HabilidadeEntity).Name
-            );
-
-            if (listaEntities == null || listaEntities.Count == 0)
+            try
             {
-                return null;
-            }
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<HabilidadeEntity>(
+                    typeof(HabilidadeEntity).Name
+                );
 
-            List<Habilidade> habilidades = new List<Habilidade>();
-            listaEntities.ForEach(h => habilidades.Add(_habilidadeConverter.Convert(h)));
-            return habilidades;
+                if ( listaEntities == null || listaEntities.Count == 0 )
+                {
+                    return null;
+                }
+
+                List<Habilidade> habilidades = new List<Habilidade>();
+                listaEntities.ForEach(h => habilidades.Add(_habilidadeConverter.Convert(h)));
+                return habilidades;
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                            { "Método", "BuscarListaHabilidades"}
+                      });
+
+                throw new Exception("Erro ao buscar lista de habilidades.", ex);
+            }
+        }
+
+        public async Task SalvarListaHabilidadesAvaliadas(List<HabilidadeAvaliada> listaHabilidades)
+        {
+            try
+            {
+                await _database.InserirEntidadesEmLoteAsync(
+                    typeof(HabilidadeAvaliadaEntity).Name,
+                    listaHabilidades.ConvertAll(h => _habilidadeAvaliadaConverter.Convert(h))
+                );
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                            { "Método", "SalvarListaHabilidadesAvaliadas"}
+                      });
+                throw new Exception("Erro ao salvar lista de habilidades avaliadas.", ex);
+            }
         }
     }
 }

@@ -31,6 +31,7 @@ namespace MonitoramentoTerapeutico
         private static void ConfigurarInjecoesApplicationLayer(ContainerBuilder builder)
         {
             builder.RegisterType<HabilidadesAppService>().As<IHabilidadesAppService>();
+            builder.RegisterType<SessaoInterativaAppService>().As<ISessaoInterativaAppService>();
 
             // Converter
             //builder.RegisterType<RequestConverter>().As<IOneWayConverter<MeuRequest, Request>>();
@@ -40,9 +41,11 @@ namespace MonitoramentoTerapeutico
         {
             // Repositories
             builder.RegisterType<HabilidadesTableStorage>().As<IHabilidadesRepository>();
+            builder.RegisterType<SessaoInterativaTableStorage>().As<ISessaoInterativaRepository>();
 
             // Services
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
+            builder.RegisterType<SessaoInterativaService>().As<ISessaoInterativaService>();
 
             // Data Agents
             //builder.RegisterType<XXXXXAgent>().As<IXXXXXAgent>();
@@ -68,6 +71,8 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<AzureTableFactory>().As<IAzureTableFactory>();
             builder.RegisterType<AzureTableDatabase>().As<IAzureTableDatabase>();
             builder.RegisterType<HabilidadeEntityConverter>().As<ITwoWayConverter<HabilidadeEntity, Habilidade>>();
+            builder.RegisterType<SessaoInterativaEntityConverter>().As<ITwoWayConverter<SessaoInterativaEntity, SessaoInterativa>>();
+            builder.RegisterType<HabilidadeAvaliadaEntityConverter>().As<ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada>>();
         }
 
         private static void ConfigurarInjecoesDataAgents(ContainerBuilder builder)
