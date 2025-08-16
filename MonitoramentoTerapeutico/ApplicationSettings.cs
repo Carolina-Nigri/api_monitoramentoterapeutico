@@ -20,7 +20,9 @@ namespace MonitoramentoTerapeutico
         }
 
         public string FrontEndUrl => GetValueFromConfig<string>("FrontEndUrl");
+        public string BackEndUrl => GetValueFromConfig<string>("BackEndUrl");
         public string AppInsightsConnectionString => GetValueFromConfig<string>("AppInsightsConnectionString");
         public string AzureTableStorageConnectionString => GetValueFromConfig<string>("AzureTableStorageConnectionString");
+        public string JwtKey => GetValueFromConfig<string>("JwtKey");
     }
 }
