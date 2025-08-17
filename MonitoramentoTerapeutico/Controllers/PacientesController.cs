@@ -10,13 +10,9 @@ namespace MonitoramentoTerapeutico.Controllers
     [Route("api/pacientes")]
     [Produces(MediaTypeNames.Application.Json)]
     [ApiController]
-    public class PacientesController
+    public class PacientesController(IApplicationLogger logger) : ControllerBase
     {
-        private readonly IApplicationLogger _logger;
-        public PacientesController(IApplicationLogger logger)
-        {
-            _logger = logger;
-        }
+        private readonly IApplicationLogger _logger = logger;
 
         [HttpGet("teste")]
         public object Teste()

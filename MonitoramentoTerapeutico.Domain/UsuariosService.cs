@@ -1,0 +1,29 @@
+﻿using MonitoramentoTerapeutico.Domain.Interfaces;
+using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
+using MonitoramentoTerapeutico.Domain.Models;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace MonitoramentoTerapeutico.Domain
+{
+    public class UsuariosService(IUsuariosRepository usuariosRepository) : IUsuariosService
+    {
+        private readonly IUsuariosRepository _usuariosRepository = usuariosRepository;
+
+        public async Task<bool> CriarUsuarioAsync(Usuario novoUsuario)
+        {
+            var usuario = await _usuariosRepository.BuscarUsuarioPorNomeUsuario(novoUsuario.NomeUsuario);
+            if (usuario != null)
+            {
+                throw new Exception("O nome de usuário fornecido já existe.");
+            }
+            return await _usuariosRepository.CriarUsuarioAsync(novoUsuario);
+        }
+
+        public async Task<List<Usuario>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta)
+        {
+            return await _usuariosRepository.BsucarListaCuidadoresPorTerapeuta(idTerapeuta);
+        }
+    }
+}

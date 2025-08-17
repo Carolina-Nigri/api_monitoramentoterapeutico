@@ -3,14 +3,9 @@ using MonitoramentoTerapeutico.Shared.Interfaces;
 
 namespace MonitoramentoTerapeutico
 {
-    public class ApplicationSettings : IApplicationSettings
+    public class ApplicationSettings(IConfiguration configProvider) : IApplicationSettings
     {
-        private readonly IConfiguration _configProvider;
-
-        public ApplicationSettings(IConfiguration configProvider)
-        {
-            _configProvider = configProvider;
-        }
+        private readonly IConfiguration _configProvider = configProvider;
 
         private TType GetValueFromConfig<TType>(string key)
         {
