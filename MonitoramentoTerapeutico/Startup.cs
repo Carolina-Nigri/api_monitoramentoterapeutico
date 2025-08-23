@@ -1,13 +1,18 @@
 ﻿using Autofac;
 using Microsoft.ApplicationInsights;
 using Microsoft.ApplicationInsights.Extensibility;
-using MonitoramentoTerapeutico.Shared.Interfaces;
-using MonitoramentoTerapeutico.Shared;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.IdentityModel.Tokens;
+using MonitoramentoTerapeutico.Application;
+using MonitoramentoTerapeutico.Shared;
+using MonitoramentoTerapeutico.Shared.Interfaces;
+using System.Text;
+using static MonitoramentoTerapeutico.Shared.AppConstants;
 
 namespace MonitoramentoTerapeutico
 {
@@ -26,7 +31,8 @@ namespace MonitoramentoTerapeutico
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton<IApplicationSettings>(_configuracaoAplicacao);
-
+            services.AddAutoMapper(cfg => { }, typeof(ApplicationProfile));
+            
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowReactApp", builder =>
@@ -54,9 +60,28 @@ namespace MonitoramentoTerapeutico
             services.AddApplicationInsightsTelemetry(options =>
                 options.ConnectionString = _configuracaoAplicacao.AppInsightsConnectionString);
 
-            // Exemplo de Auth, CORS, etc.
-            services.AddAuthentication();
-            services.AddAuthorization();
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = _configuracaoAplicacao.BackEndUrl,
+                        ValidAudience = AudienceToken.GenericAudience,
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(_configuracaoAplicacao.JwtKey))
+                    };
+                    options.MapInboundClaims = false;
+                });
+
+            services.AddAuthorizationBuilder()
+                .AddPolicy(Policies.UsuarioSitePolicy, policy =>
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario))
+                .AddPolicy(Policies.ClienteApiPolicy, policy =>
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente)); 
         }
 
         // Aqui você configura o container do Autofac

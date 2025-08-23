@@ -32,6 +32,9 @@ namespace MonitoramentoTerapeutico
         {
             builder.RegisterType<HabilidadesAppService>().As<IHabilidadesAppService>();
             builder.RegisterType<SessaoInterativaAppService>().As<ISessaoInterativaAppService>();
+            builder.RegisterType<UsuariosAppService>().As<IUsuariosAppService>();
+            builder.RegisterType<AuthAppService>().As<IAuthAppService>();
+            builder.RegisterType<OrganizacaoClienteAppService>().As<IOrganizacaoClienteAppService>();
 
             // Converter
             //builder.RegisterType<RequestConverter>().As<IOneWayConverter<MeuRequest, Request>>();
@@ -42,10 +45,15 @@ namespace MonitoramentoTerapeutico
             // Repositories
             builder.RegisterType<HabilidadesTableStorage>().As<IHabilidadesRepository>();
             builder.RegisterType<SessaoInterativaTableStorage>().As<ISessaoInterativaRepository>();
+            builder.RegisterType<UsuariosTableStorage>().As<IUsuariosRepository>();
+            builder.RegisterType<OrganizacaoClienteTableStorage>().As<IOrganizacaoClienteRepository>();
 
             // Services
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
             builder.RegisterType<SessaoInterativaService>().As<ISessaoInterativaService>();
+            builder.RegisterType<UsuariosService>().As<IUsuariosService>();
+            builder.RegisterType<AuthService>().As<IAuthService>();
+            builder.RegisterType<OrganizacaoClienteService>().As<IOrganizacaoClienteService>();
 
             // Data Agents
             //builder.RegisterType<XXXXXAgent>().As<IXXXXXAgent>();
@@ -73,6 +81,8 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<HabilidadeEntityConverter>().As<ITwoWayConverter<HabilidadeEntity, Habilidade>>();
             builder.RegisterType<SessaoInterativaEntityConverter>().As<ITwoWayConverter<SessaoInterativaEntity, SessaoInterativa>>();
             builder.RegisterType<HabilidadeAvaliadaEntityConverter>().As<ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada>>();
+            builder.RegisterType<UsuarioEntityConverter>().As<ITwoWayConverter<UsuarioEntity, Usuario>>();
+            builder.RegisterType<OrganizacaoClienteEntityConverter>().As<ITwoWayConverter<OrganizacaoClienteEntity, OrganizacaoCliente>>();
         }
 
         private static void ConfigurarInjecoesDataAgents(ContainerBuilder builder)

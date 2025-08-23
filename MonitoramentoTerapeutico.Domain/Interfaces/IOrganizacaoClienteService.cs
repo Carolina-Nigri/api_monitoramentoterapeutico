@@ -1,0 +1,10 @@
+﻿using MonitoramentoTerapeutico.Domain.Models;
+using System.Threading.Tasks;
+
+namespace MonitoramentoTerapeutico.Domain.Interfaces
+{
+    public interface IOrganizacaoClienteService
+    {
+        Task<bool> AdicionarOrganizacaoClienteAsync(OrganizacaoCliente organizacaoCliente);
+    }
+}

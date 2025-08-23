@@ -1,0 +1,14 @@
+﻿using AutoMapper;
+using MonitoramentoTerapeutico.Application.DTOs;
+using MonitoramentoTerapeutico.Domain.Models;
+
+namespace MonitoramentoTerapeutico.Application
+{
+    public class ApplicationProfile : Profile
+    {
+        public ApplicationProfile()
+        {
+            CreateMap<UsuarioDto, Usuario>(MemberList.Destination).ReverseMap();
+        }   
+    }
+}

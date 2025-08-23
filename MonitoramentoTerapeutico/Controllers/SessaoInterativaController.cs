@@ -10,7 +10,7 @@ namespace MonitoramentoTerapeutico.Controllers
     [Route("api/sessao-interativa")]
     [Produces(MediaTypeNames.Application.Json)]
     [ApiController]
-    public class SessaoInterativaControler(
+    public class SessaoInterativaController(
         IApplicationLogger logger,
         ISessaoInterativaAppService sessaoAppService)
     {

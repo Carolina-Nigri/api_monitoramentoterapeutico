@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Shared.Interfaces;
@@ -18,6 +19,7 @@ namespace MonitoramentoTerapeutico.Controllers
         private readonly IApplicationLogger _logger = logger;
         private readonly IHabilidadesAppService _habilidadesAppService = habilidadesAppService;
 
+        [Authorize]
         [HttpGet("lista")]
         public async Task<List<Habilidade>> BuscarListaHabilidades()
         {

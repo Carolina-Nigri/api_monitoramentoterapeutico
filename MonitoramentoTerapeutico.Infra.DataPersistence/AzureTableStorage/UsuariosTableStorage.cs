@@ -1,0 +1,99 @@
+﻿using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
+using MonitoramentoTerapeutico.Domain.Models;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Interfaces;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
+using MonitoramentoTerapeutico.Shared.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using static MonitoramentoTerapeutico.Shared.AppConstants;
+
+namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
+{
+    public class UsuariosTableStorage(
+        IAzureTableDatabase database,
+        IApplicationLogger logger,
+        ITwoWayConverter<UsuarioEntity, Usuario> usuarioConverter) : IUsuariosRepository
+    {
+        private readonly IAzureTableDatabase _database = database;
+        private readonly IApplicationLogger _logger = logger;
+        private readonly ITwoWayConverter<UsuarioEntity, Usuario> _usuarioConverter = usuarioConverter;
+
+        public async Task<List<Usuario>> BsucarListaCuidadoresPorTerapeuta(string idTerapeuta)
+        {
+            try
+            {
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<UsuarioEntity>(
+                    nameof(UsuarioEntity),
+                    u => u.CriadorId == idTerapeuta && u.Tipo == TipoUsuario.Cuidador
+                );
+
+                if (listaEntities == null || listaEntities.Count == 0)
+                {
+                    return null;
+                }
+                var cuidadores = new List<Usuario>();
+                listaEntities.ForEach(u => cuidadores.Add(_usuarioConverter.Convert(u)));
+                return cuidadores;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BsucarListaCuidadoresPorTerapeuta" },
+                        { "IdTerapeuta", idTerapeuta }
+                    });
+                throw new Exception("Erro ao buscar lista de cuidadores por terapeuta.", ex);
+            }
+        }
+
+        public async Task<Usuario> BuscarUsuarioPorNomeUsuario(string nomeUsuario)
+        {
+            try
+            {
+                var usuarioEntity = await _database.BuscarTodasEntidadesAsync<UsuarioEntity>(
+                    nameof(UsuarioEntity),
+                    u => u.RowKey == nomeUsuario
+                );
+
+                if (usuarioEntity == null || usuarioEntity.Count == 0)
+                {
+                    return null;
+                }
+                return _usuarioConverter.Convert(usuarioEntity.FirstOrDefault());
+            }
+            catch(Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarUsuarioPorNomeUsuario" },
+                        { "NomeUsuario", nomeUsuario }
+                    });
+                throw new Exception("Erro ao buscar usuário por nome de usuário.", ex);
+            }
+        }
+
+        public async Task<bool> CriarUsuarioAsync(Usuario usuario)
+        {
+            try
+            {
+                await _database.InserirEntidadeAsync(nameof(UsuarioEntity), _usuarioConverter.Convert(usuario));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "CriarUsuarioAsync" },
+                        { "Usuario", JsonSerializer.Serialize(usuario) }
+                    });
+                throw new Exception("Erro ao criar usuário.", ex);
+            }
+        }
+    }
+}
