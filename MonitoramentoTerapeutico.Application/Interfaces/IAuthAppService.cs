@@ -5,6 +5,7 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
 {
     public interface IAuthAppService
     {
-        Task<LoginResponse> AutenticarUsuario(LoginRequest request);
+        Task<OAuthTokenResponse> AutenticarUsuario(string nomeUsuario, string senha);
+        Task<OAuthTokenResponse> ObterTokenCliente(string clientId, string clientSecret);
     }
 }

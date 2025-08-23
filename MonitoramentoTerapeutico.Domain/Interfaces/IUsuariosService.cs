@@ -8,5 +8,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
     {
         Task<bool> CriarUsuarioAsync(Usuario usuario);
         Task<List<Usuario>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta);
+        Task<Usuario> BuscarDadosUsuario(string nomeUsuario);
     }
 }

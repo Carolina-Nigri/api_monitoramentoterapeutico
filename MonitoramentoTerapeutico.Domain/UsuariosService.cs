@@ -25,5 +25,10 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _usuariosRepository.BsucarListaCuidadoresPorTerapeuta(idTerapeuta);
         }
+
+        public async Task<Usuario> BuscarDadosUsuario(string nomeUsuario)
+        {
+            return await _usuariosRepository.BuscarUsuarioPorNomeUsuario(nomeUsuario);
+        }
     }
 }

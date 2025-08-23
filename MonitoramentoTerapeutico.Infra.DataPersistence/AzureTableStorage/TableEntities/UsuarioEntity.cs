@@ -11,6 +11,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
         public string CriadorId { get; set; }
+        public string OrganizacaoId { get; set; }
         public string Nome { get; set; }
         public string Email { get; set; }
         public string Telefone { get; set; }

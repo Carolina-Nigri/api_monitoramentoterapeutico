@@ -11,6 +11,9 @@ namespace MonitoramentoTerapeutico.Domain.Models
         [JsonPropertyName("criador_id")]
         public string CriadorId { get; set; }
 
+        [JsonPropertyName("organizacao_id")]
+        public string OrganizacaoId { get; set; }
+
         [JsonPropertyName("nome")]
         public string Nome { get; set; }
 

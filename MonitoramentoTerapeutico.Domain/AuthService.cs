@@ -2,24 +2,35 @@
 using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
 using System;
-using System.Security.Cryptography;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Domain
 {
-    public class AuthService(IUsuariosRepository usuariosRepository) : IAuthService
+    public class AuthService(
+        IUsuariosService usuariosService,
+        IOrganizacaoClienteRepository organizacaoClienteRepository) : IAuthService
     {
-        private readonly IUsuariosRepository _usuariosRepository = usuariosRepository;
+        private readonly IUsuariosService _usuariosService = usuariosService;
+        private readonly IOrganizacaoClienteRepository _organizacaoClienteRepository = organizacaoClienteRepository;
 
-        public async Task<Usuario> AutenticarUsuario(string nomeUsuario, string senha)
+        public async Task<OrganizacaoCliente> AutenticarOrganizacaoCliente(string clientId, string secretCriptografado)
         {
-            var usuario = await _usuariosRepository.BuscarUsuarioPorNomeUsuario(nomeUsuario);
+            var organizacao = await _organizacaoClienteRepository.BuscarOrganizacaoPorClientId(clientId);
+            
+            if (organizacao == null || !string.Equals(organizacao.ClientSecret, secretCriptografado, StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            return organizacao;
+        }
+
+        public async Task<Usuario> AutenticarUsuario(string nomeUsuario, string senhaCriptografada)
+        {
+            var usuario = await _usuariosService.BuscarDadosUsuario(nomeUsuario);
 
             if (usuario == null)
                 return null;
 
-            if (!string.Equals(usuario.Senha, senha, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(usuario.Senha, senhaCriptografada, StringComparison.OrdinalIgnoreCase))
                 return null;
 
             return usuario;
