@@ -1,58 +1,45 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Application.DTOs;
+using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
-using MonitoramentoTerapeutico.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Net.Mime;
+using System.Threading.Tasks;
+using static MonitoramentoTerapeutico.Shared.AppConstants;
 
 namespace MonitoramentoTerapeutico.Controllers
 {
     [Route("api/pacientes")]
     [Produces(MediaTypeNames.Application.Json)]
     [ApiController]
-    public class PacientesController(IApplicationLogger logger) : ControllerBase
+    public class PacientesController(IPacientesAppService pacientesAppService) : ControllerBase
     {
-        private readonly IApplicationLogger _logger = logger;
+        private readonly IPacientesAppService _pacientesAppService = pacientesAppService;
 
-        [HttpGet("teste")]
-        public object Teste()
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpPost("criar-paciente")]
+        public async Task<IActionResult> CriarPaciente([FromBody] Paciente paciente)
         {
-            _logger.RegistrarEvento("[API] Teste", new Dictionary<string, string>
-            {
-                { "Mensagem", "Teste de log" },
-                { "DataHora", DateTime.UtcNow.ToString("o") }
-            });
-            return new { resposta = "API" };
+            var resultado = await _pacientesAppService.CriarPaciente(paciente);
+            if ( resultado )
+                return Ok(new { sucesso = true });
+            return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o paciente." });
         }
 
-        [HttpGet("listar-pacientes")]
-        public List<Paciente> ListarPacientes([FromQuery] string usuarioId)
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpGet("terapeuta/listar-pacientes")]
+        public async Task<List<PacienteDto>> ListarPacientesPorIdTerapeuta([FromQuery] string idTerapeuta)
         {
-            return new List<Paciente>
-            {
-                new Paciente
-                {
-                    Id = "1",
-                    TerapeutaId = "terapeuta1",
-                    Nome = "João da Silva",
-                    DataNascimento = "1990-01-01",
-                    Diagnostico = "Ansiedade",
-                    Observacoes = "Paciente em tratamento desde 2022.",
-                    DataCadastro = DateTime.UtcNow,
-                    Ativo = true
-                },
-                new Paciente
-                {
-                    Id = "2",
-                    TerapeutaId = "terapeuta2",
-                    Nome = "Eduardo da Silva",
-                    DataNascimento = "1990-01-01",
-                    Diagnostico = "Ansiedade",
-                    Observacoes = "Paciente em tratamento desde 2022.",
-                    DataCadastro = DateTime.UtcNow,
-                    Ativo = true
-                },
-            };
+            return await _pacientesAppService.ListarPacientes(idTerapeuta);
+        }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpGet("cuidador/listar-pacientes")]
+        public async Task<List<PacienteDto>> ListarPacientesPorIdCuidador([FromQuery] string idCuidador)
+        {
+            return await _pacientesAppService.ListarPacientes(idCuidador, true);
         }
     }
 }

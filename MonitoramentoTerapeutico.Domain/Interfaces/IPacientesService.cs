@@ -1,0 +1,15 @@
+﻿using MonitoramentoTerapeutico.Domain.Models;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace MonitoramentoTerapeutico.Domain.Interfaces
+{
+    public interface IPacientesService
+    {
+        Task<bool> CriarPaciente(Paciente paciente);
+        Task<bool> AtualizarPaciente(Paciente paciente);
+        Task<bool> DeletarPaciente(string pacienteId, string terapeutaId);
+        Task<Paciente> ObterPacientePorId(string pacienteId, string terapeutaId);
+        Task<List<Paciente>> ListarPacientes(string usuarioId, bool ehCuidador);
+    }
+}

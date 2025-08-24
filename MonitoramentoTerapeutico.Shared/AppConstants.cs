@@ -19,6 +19,9 @@
         public static class Policies
         {
             public const string UsuarioSitePolicy = "usuario-site-policy";
+            public const string AdministradorPolicy = "administrador-policy";
+            public const string TerapeutaPolicy = "terapeuta-policy";
+            public const string ProfissionalTerapeuticoPolicy = "profissional-terapeutico-policy";
             public const string ClienteApiPolicy = "cliente-api-policy";
         }
 

@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
-using MonitoramentoTerapeutico.Shared.Interfaces;
 using System.Net.Mime;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -13,19 +12,44 @@ namespace MonitoramentoTerapeutico.Controllers
     [Route("api/usuarios")]
     [Produces(MediaTypeNames.Application.Json)]
     [ApiController]
-    public class UsuariosController(
-        IUsuariosAppService usuariosAppService,
-        IApplicationLogger logger) : ControllerBase
+    public class UsuariosController(IUsuariosAppService usuariosAppService) : ControllerBase
     {
         private readonly IUsuariosAppService _usuariosAppService = usuariosAppService;
-        private readonly IApplicationLogger _logger = logger;
 
-        [HttpPost("criar-usuario")]
-        public async Task<IActionResult> CriarUsuario([FromBody] Usuario usuario)
+        [HttpPost("criar/{tipo}")]
+        public async Task<IActionResult> CriarUsuarioPorTipo(
+            [FromRoute] string tipo,
+            [FromBody] Usuario usuario)
         {
+            tipo = tipo.ToUpper();
+            usuario.Tipo = tipo switch
+            {
+                TipoUsuario.Administrador => TipoUsuario.Administrador,
+                TipoUsuario.Terapeuta => TipoUsuario.Terapeuta,
+                TipoUsuario.Cuidador => TipoUsuario.Cuidador,
+                TipoUsuario.Assistente => TipoUsuario.Assistente,
+                _ => null
+            };
+
+            if (usuario.Tipo == null)
+                return BadRequest(new { sucesso = false, mensagem = "Tipo de usuário inválido." });
+
+            // Políticas de autorização dinâmicas
+            var policy = usuario.Tipo switch
+            {
+                TipoUsuario.Administrador => Policies.AdministradorPolicy,
+                TipoUsuario.Terapeuta => Policies.TerapeutaPolicy,
+                TipoUsuario.Cuidador or TipoUsuario.Assistente => Policies.ProfissionalTerapeuticoPolicy,
+                _ => null
+            };
+
+            if ( policy != null && !User.HasClaim("policy", policy) )
+                return Forbid();
+
             var resultado = await _usuariosAppService.CriarUsuarioAsync(usuario);
             if (resultado)
                 return Ok(new { sucesso = true });
+
             return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o usuário." });
         }
 
@@ -40,5 +64,49 @@ namespace MonitoramentoTerapeutico.Controllers
 
             return Ok(usuario);
         }
+
+
+        /// Isso está aqui porque ainda tenho que testar que as politicas de criação de usuario funcionam
+        /// no metodo acima
+
+        //[Authorize(Policy = Policies.AdministradorPolicy)]
+        //[HttpPost("criar-administrador")]
+        //public async Task<IActionResult> CriarAdministrador([FromBody] Usuario usuario)
+        //{
+        //    usuario.Tipo = TipoUsuario.Administrador;
+        //    return await CriarUsuario(usuario);
+        //}
+
+        //[Authorize(Policy = Policies.TerapeutaPolicy)]
+        //[HttpPost("criar-terapeuta")]
+        //public async Task<IActionResult> CriarTerapeuta([FromBody] Usuario usuario)
+        //{
+        //    usuario.Tipo = TipoUsuario.Terapeuta;
+        //    return await CriarUsuario(usuario);
+        //}
+
+        //[Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        //[HttpPost("criar-cuidador")]
+        //public async Task<IActionResult> CriarCuidador([FromBody] Usuario usuario)
+        //{
+        //    usuario.Tipo = TipoUsuario.Cuidador;
+        //    return await CriarUsuario(usuario);
+        //}
+
+        //[Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        //[HttpPost("criar-assistente")]
+        //public async Task<IActionResult> CriarAssistente([FromBody] Usuario usuario)
+        //{
+        //    usuario.Tipo = TipoUsuario.Assistente;
+        //    return await CriarUsuario(usuario);
+        //}
+
+        //private async Task<IActionResult> CriarUsuario(Usuario usuario)
+        //{
+        //    var resultado = await _usuariosAppService.CriarUsuarioAsync(usuario);
+        //    if ( resultado )
+        //        return Ok(new { sucesso = true });
+        //    return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o usuário." });
+        //}
     }
 }

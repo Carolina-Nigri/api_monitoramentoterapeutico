@@ -35,6 +35,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<UsuariosAppService>().As<IUsuariosAppService>();
             builder.RegisterType<AuthAppService>().As<IAuthAppService>();
             builder.RegisterType<OrganizacaoClienteAppService>().As<IOrganizacaoClienteAppService>();
+            builder.RegisterType<PacientesAppService>().As<IPacientesAppService>();
 
             // Converter
             //builder.RegisterType<RequestConverter>().As<IOneWayConverter<MeuRequest, Request>>();
@@ -47,6 +48,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<SessaoInterativaTableStorage>().As<ISessaoInterativaRepository>();
             builder.RegisterType<UsuariosTableStorage>().As<IUsuariosRepository>();
             builder.RegisterType<OrganizacaoClienteTableStorage>().As<IOrganizacaoClienteRepository>();
+            builder.RegisterType<PacientesTableStorage>().As<IPacientesRepository>();
 
             // Services
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
@@ -54,6 +56,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<UsuariosService>().As<IUsuariosService>();
             builder.RegisterType<AuthService>().As<IAuthService>();
             builder.RegisterType<OrganizacaoClienteService>().As<IOrganizacaoClienteService>();
+            builder.RegisterType<PacientesService>().As<IPacientesService>();
 
             // Data Agents
             //builder.RegisterType<XXXXXAgent>().As<IXXXXXAgent>();
@@ -83,6 +86,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<HabilidadeAvaliadaEntityConverter>().As<ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada>>();
             builder.RegisterType<UsuarioEntityConverter>().As<ITwoWayConverter<UsuarioEntity, Usuario>>();
             builder.RegisterType<OrganizacaoClienteEntityConverter>().As<ITwoWayConverter<OrganizacaoClienteEntity, OrganizacaoCliente>>();
+            builder.RegisterType<PacienteEntityConverter>().As<ITwoWayConverter<PacienteEntity, Paciente>>();
         }
 
         private static void ConfigurarInjecoesDataAgents(ContainerBuilder builder)

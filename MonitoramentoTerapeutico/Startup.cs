@@ -11,6 +11,7 @@ using Microsoft.IdentityModel.Tokens;
 using MonitoramentoTerapeutico.Application;
 using MonitoramentoTerapeutico.Shared;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+using System.Security.Claims;
 using System.Text;
 using static MonitoramentoTerapeutico.Shared.AppConstants;
 
@@ -81,7 +82,16 @@ namespace MonitoramentoTerapeutico
                 .AddPolicy(Policies.UsuarioSitePolicy, policy =>
                     policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario))
                 .AddPolicy(Policies.ClienteApiPolicy, policy =>
-                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente)); 
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente))
+                .AddPolicy(Policies.AdministradorPolicy, policy =>
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente)
+                            .RequireClaim(ClaimTypes.Role, TipoUsuario.Administrador))
+                .AddPolicy(Policies.TerapeutaPolicy, policy =>
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente)
+                            .RequireClaim(ClaimTypes.Role, TipoUsuario.Terapeuta, TipoUsuario.Administrador))
+                .AddPolicy(Policies.ProfissionalTerapeuticoPolicy, policy =>
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
+                            .RequireClaim(ClaimTypes.Role, TipoUsuario.Assistente, TipoUsuario.Terapeuta, TipoUsuario.Administrador)); 
         }
 
         // Aqui você configura o container do Autofac

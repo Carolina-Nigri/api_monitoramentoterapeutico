@@ -27,7 +27,9 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             {
                 var listaEntities = await _database.BuscarTodasEntidadesAsync<UsuarioEntity>(
                     nameof(UsuarioEntity),
-                    u => u.CriadorId == idTerapeuta && u.Tipo == TipoUsuario.Cuidador
+                    u => u.TerapeutaResponsavelId == idTerapeuta 
+                    && u.Tipo == TipoUsuario.Cuidador 
+                    && u.Ativo == true
                 );
 
                 if (listaEntities == null || listaEntities.Count == 0)

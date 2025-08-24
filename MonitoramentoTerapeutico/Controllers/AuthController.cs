@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
 using System.Threading.Tasks;
+using static MonitoramentoTerapeutico.Shared.AppConstants;
 
 namespace MonitoramentoTerapeutico.Controllers
 {
@@ -10,6 +12,14 @@ namespace MonitoramentoTerapeutico.Controllers
     public class AuthController(IAuthAppService authAppService) : ControllerBase
     {
         private readonly IAuthAppService _authAppService = authAppService;
+
+        [Authorize(Policy = Policies.ClienteApiPolicy)]
+        [HttpPost("login-paciente")]
+        [Consumes("application/x-www-form-urlencoded")]
+        public async Task<IActionResult> LoginJogoPaciente([FromForm] string username, [FromForm] string password)
+        {
+            return Ok();
+        }
 
         [HttpPost("token")]
         [Consumes("application/x-www-form-urlencoded")]
