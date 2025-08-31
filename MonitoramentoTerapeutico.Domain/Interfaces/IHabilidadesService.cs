@@ -7,5 +7,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
     public interface IHabilidadesService
     {
         Task<List<Habilidade>> BuscarListaHabilidades();
+        Task<List<string>> ListarCategoriasHabilidades();
     }
 }

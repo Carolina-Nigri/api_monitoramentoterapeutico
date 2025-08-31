@@ -14,5 +14,10 @@ namespace MonitoramentoTerapeutico.Application
         {
             return await _habilidadesService.BuscarListaHabilidades();
         }
+
+        public async Task<List<string>> ListarCategoriasHabilidades()
+        {
+            return await _habilidadesService.ListarCategoriasHabilidades();
+        }
     }
 }

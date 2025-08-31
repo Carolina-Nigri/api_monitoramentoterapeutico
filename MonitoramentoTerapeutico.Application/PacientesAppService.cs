@@ -4,6 +4,7 @@ using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Shared.Utilities;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -23,9 +24,9 @@ namespace MonitoramentoTerapeutico.Application
 
         public async Task<bool> CriarPaciente(Paciente paciente)
         {
-            paciente.Id = System.Guid.NewGuid().ToString();
             paciente.Ativo = true;
-            paciente.DataCadastro = System.DateTime.UtcNow;
+            paciente.DataCadastro = DateTime.UtcNow;
+            paciente.DataNascimento = DateUtils.FormatarDataNascimento(paciente.DataNascimento);
             var senhaJogo = $"{paciente.NomeUsuario}@123";
             paciente.SenhaJogo = HashUtils.GerarHashSha256(senhaJogo);
 
@@ -47,6 +48,11 @@ namespace MonitoramentoTerapeutico.Application
         {
             var paciente = await _pacientesService.ObterPacientePorId(pacienteId, terapeutaId);
             return _mapper.Map<PacienteDto>(paciente);
+        }
+
+        public async Task<bool> ValidarNomeUsuarioDoPaciente(string nomeUsuario)
+        {
+            return await _pacientesService.ValidarNomeUsuario(nomeUsuario);
         }
     }
 }

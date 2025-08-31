@@ -37,5 +37,10 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _pacientesRepository.ObterPacientePorId(pacienteId, terapeutaId);
         }
+
+        public async Task<bool> ValidarNomeUsuario(string nomeUsuario)
+        {
+            return await _pacientesRepository.ValidarNomeUsuarioAsync(nomeUsuario);
+        }
     }
 }

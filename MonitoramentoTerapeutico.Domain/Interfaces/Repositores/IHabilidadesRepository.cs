@@ -7,7 +7,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
     public interface IHabilidadesRepository
     {
         Task<List<Habilidade>> BuscarListaHabilidades();
-
         Task SalvarListaHabilidadesAvaliadas(List<HabilidadeAvaliada> listaHabilidades);
+        Task<List<string>> BuscarListaCategoriasHabilidadesAsync();
     }
 }

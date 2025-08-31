@@ -12,5 +12,6 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
         Task<bool> DeletarPaciente(string pacienteId, string terapeutaId);
         Task<PacienteDto> ObterPacientePorId(string pacienteId, string terapeutaId);
         Task<List<PacienteDto>> ListarPacientes(string idUsuario, bool ehCuidador = false);
+        Task<bool> ValidarNomeUsuarioDoPaciente(string nomeUsuario);
     }
 }

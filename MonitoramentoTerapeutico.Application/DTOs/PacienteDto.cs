@@ -12,6 +12,5 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         public string Observacoes { get; set; }
         public string NomeUsuario { get; set; }
         public DateTime DataCadastro { get; set; }
-        public bool Ativo { get; set; }
     }
 }

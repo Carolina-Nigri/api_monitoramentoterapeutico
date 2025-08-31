@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Controllers
 {
-    [Route("api/organizacao-cliente")]
+    [Route("api/organizacao")]
     [Produces(MediaTypeNames.Application.Json)]
     [ApiController]
     public class OrganizacaoClienteController(

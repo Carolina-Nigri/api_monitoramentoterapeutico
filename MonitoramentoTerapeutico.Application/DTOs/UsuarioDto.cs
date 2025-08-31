@@ -34,8 +34,5 @@ namespace MonitoramentoTerapeutico.Application.DTOs
 
         [JsonPropertyName("data_criacao")]
         public DateTime DataCriacao { get; set; }
-
-        [JsonPropertyName("ativo")]
-        public bool Ativo { get; set; }
     }
 }

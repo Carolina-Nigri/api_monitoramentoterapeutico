@@ -6,6 +6,7 @@ using MonitoramentoTerapeutico.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text.Json;
 using System.Threading.Tasks;
 using static MonitoramentoTerapeutico.Shared.AppConstants;
@@ -49,6 +50,34 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                         { "IdTerapeuta", idTerapeuta }
                     });
                 throw new Exception("Erro ao buscar lista de cuidadores por terapeuta.", ex);
+            }
+        }
+
+        public async Task<List<Usuario>> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, string tipoUsuario)
+        {
+            try
+            {
+                Expression<Func<UsuarioEntity, bool>> condicao = string.IsNullOrEmpty(tipoUsuario) ?
+                    u => u.OrganizacaoId == idOrganizacao :
+                    u => u.OrganizacaoId == idOrganizacao && u.Tipo == tipoUsuario;
+
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<UsuarioEntity>(
+                    nameof(UsuarioEntity),
+                    condicao
+                );
+
+                return listaEntities?.Select(u => _usuarioConverter.Convert(u)).ToList();
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarMembrosOrganizacaoPorTipoUsuario" },
+                        { "IdOrganização", idOrganizacao },
+                        { "TipoUsuario", tipoUsuario }
+                    });
+                throw new Exception("Erro ao buscar membros organização por tipo usuário.", ex);
             }
         }
 

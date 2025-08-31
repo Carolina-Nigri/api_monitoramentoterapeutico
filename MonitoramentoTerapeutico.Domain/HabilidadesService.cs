@@ -14,5 +14,10 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _habilidadesRepository.BuscarListaHabilidades();
         }
+
+        public async Task<List<string>> ListarCategoriasHabilidades()
+        {
+            return await _habilidadesRepository.BuscarListaCategoriasHabilidadesAsync();
+        }
     }
 }

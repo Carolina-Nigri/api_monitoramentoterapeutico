@@ -65,6 +65,14 @@ namespace MonitoramentoTerapeutico.Controllers
             return Ok(usuario);
         }
 
+        //[Authorize(Policy = Policies.AdministradorPolicy)]
+        [HttpGet("membros-organizacao/{idOrganizacao}")]
+        public async Task<IActionResult> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, [FromQuery] string tipoUsuario = null)
+        {
+            var resultado = await _usuariosAppService.BuscarMembrosOrganizacaoPorTipoUsuario(idOrganizacao, tipoUsuario);
+            return Ok(resultado);
+        }
+
 
         /// Isso está aqui porque ainda tenho que testar que as politicas de criação de usuario funcionam
         /// no metodo acima

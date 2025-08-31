@@ -190,5 +190,27 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao obter pacientes por ids.", ex);
             }
         }
+
+        public async Task<bool> ValidarNomeUsuarioAsync(string nomeUsuario)
+        {
+            try
+            {
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<PacienteEntity>(
+                    nameof(PacienteEntity),
+                    pac => pac.NomeUsuario == nomeUsuario && pac.Ativo == true);
+                
+                return listaEntities != null && listaEntities.Count > 0;
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "ValidarNomeUsuarioAsync" },
+                        { "NomeUsuario", nomeUsuario }
+                    });
+                throw new Exception("Erro ao validar nome de usuário.", ex);
+            }
+        }
     }
 }
