@@ -29,6 +29,38 @@ namespace MonitoramentoTerapeutico.Controllers
         }
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpPut("atualizar")]
+        public async Task<IActionResult> AtualizarPaciente([FromBody] Paciente paciente)
+        {
+            if (string.IsNullOrWhiteSpace(paciente.Id))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "ID do paciente é obrigatório para atualização." });
+            }
+
+            if (string.IsNullOrWhiteSpace(paciente.TerapeutaId))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "ID do terapeuta é obrigatório para atualização." });
+            }
+
+            try
+            {
+                var resultado = await _pacientesAppService.AtualizarPaciente(paciente);
+                if (resultado)
+                {
+                    return Ok(new { sucesso = true, mensagem = "Paciente atualizado com sucesso." });
+                }
+                else
+                {
+                    return BadRequest(new { sucesso = false, mensagem = "Não foi possível atualizar o paciente." });
+                }
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(new { sucesso = false, mensagem = ex.Message });
+            }
+        }
+
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpGet("terapeuta/listar-pacientes")]
         public async Task<List<PacienteDto>> ListarPacientesPorIdTerapeuta([FromQuery] string idTerapeuta)
         {

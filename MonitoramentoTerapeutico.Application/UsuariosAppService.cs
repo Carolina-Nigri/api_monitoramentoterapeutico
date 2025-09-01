@@ -34,6 +34,18 @@ namespace MonitoramentoTerapeutico.Application
             return null;
         }
 
+        public async Task<UsuarioDto> AtualizarUsuarioAsync(Usuario usuario)
+        {
+            var usuarioAtualizado = await _usuariosService.AtualizarUsuarioAsync(usuario);
+            
+            if (usuarioAtualizado != null)
+            {
+                return _mapper.Map<UsuarioDto>(usuarioAtualizado);
+            }
+            
+            return null;
+        }
+
         public async Task<List<UsuarioDto>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta)
         {
             var usuarios = await _usuariosService.BuscarListaCuidadoresPorTerapeuta(idTerapeuta);

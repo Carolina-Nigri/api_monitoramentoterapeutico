@@ -38,6 +38,17 @@ namespace MonitoramentoTerapeutico.Domain
             return novoUsuario;
         }
 
+        public async Task<Usuario> AtualizarUsuarioAsync(Usuario usuario)
+        {
+            var sucesso = await _usuariosRepository.AtualizarUsuarioAsync(usuario);
+            if (!sucesso)
+            {
+                return null;
+            }
+            
+            return usuario;
+        }
+
         public async Task<List<Usuario>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta)
         {
             return await _usuariosRepository.BsucarListaCuidadoresPorTerapeuta(idTerapeuta);

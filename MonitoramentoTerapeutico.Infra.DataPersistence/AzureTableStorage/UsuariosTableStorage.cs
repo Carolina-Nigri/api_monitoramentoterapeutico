@@ -127,6 +127,25 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             }
         }
 
+        public async Task<bool> AtualizarUsuarioAsync(Usuario usuario)
+        {
+            try
+            {
+                await _database.AtualizarEntidadeAsync(nameof(UsuarioEntity), _usuarioConverter.Convert(usuario));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "AtualizarUsuarioAsync" },
+                        { "Usuario", JsonSerializer.Serialize(usuario) }
+                    });
+                throw new Exception("Erro ao atualizar usuário.", ex);
+            }
+        }
+
         public async Task<List<Usuario>> BuscarUsuariosPorListaDeIds(List<string> usuarioIds)
         {
             try
