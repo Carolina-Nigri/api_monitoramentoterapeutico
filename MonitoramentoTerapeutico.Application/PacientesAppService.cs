@@ -54,5 +54,16 @@ namespace MonitoramentoTerapeutico.Application
         {
             return await _pacientesService.ValidarNomeUsuario(nomeUsuario);
         }
+
+        public async Task<List<UsuarioDto>> ObterCuidadoresPorIdPaciente(string pacienteId)
+        {
+            var cuidadores = await _pacientesService.ObterCuidadoresPorIdPaciente(pacienteId);
+            return _mapper.Map<List<UsuarioDto>>(cuidadores);
+        }
+
+        public async Task<bool> AdicionarCuidadorAPaciente(string cuidadorId, string pacienteId)
+        {
+            return await _pacientesService.AdicionarCuidadorAPaciente(cuidadorId, pacienteId);
+        }
     }
 }

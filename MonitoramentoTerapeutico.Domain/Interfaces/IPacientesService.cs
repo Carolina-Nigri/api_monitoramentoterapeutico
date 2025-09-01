@@ -12,5 +12,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
         Task<Paciente> ObterPacientePorId(string pacienteId, string terapeutaId);
         Task<List<Paciente>> ListarPacientes(string usuarioId, bool ehCuidador);
         Task<bool> ValidarNomeUsuario(string nomeUsuario);
+        Task<List<Usuario>> ObterCuidadoresPorIdPaciente(string pacienteId);
+        Task<bool> AdicionarCuidadorAPaciente(string cuidadorId, string pacienteId);
     }
 }

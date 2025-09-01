@@ -54,5 +54,44 @@ namespace MonitoramentoTerapeutico.Controllers
             var existe = await _pacientesAppService.ValidarNomeUsuarioDoPaciente(nomeUsuario);
             return Ok(new { sucesso = true, existe });
         }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpGet("cuidadores")]
+        public async Task<IActionResult> ObterCuidadoresPorIdPaciente([FromQuery] string pacienteId)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+            {
+                return BadRequest("ID do paciente é obrigatório.");
+            }
+
+            var cuidadores = await _pacientesAppService.ObterCuidadoresPorIdPaciente(pacienteId);
+            return Ok(cuidadores);
+        }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpPost("adicionar-cuidador")]
+        public async Task<IActionResult> AdicionarCuidadorAPaciente([FromQuery] string cuidadorId, [FromQuery] string pacienteId)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "ID do paciente é obrigatório." });
+            }
+
+            if (string.IsNullOrWhiteSpace(cuidadorId))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "ID do cuidador é obrigatório." });
+            }
+
+            var resultado = await _pacientesAppService.AdicionarCuidadorAPaciente(cuidadorId, pacienteId);
+            
+            if (resultado)
+            {
+                return Ok(new { sucesso = true, mensagem = "Cuidador adicionado ao paciente com sucesso." });
+            }
+            else
+            {
+                return BadRequest(new { sucesso = false, mensagem = "Não foi possível adicionar o cuidador. O relacionamento pode já existir." });
+            }
+        }
     }
 }

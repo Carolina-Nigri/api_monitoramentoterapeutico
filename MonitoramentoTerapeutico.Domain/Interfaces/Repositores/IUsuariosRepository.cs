@@ -10,5 +10,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
         Task<List<Usuario>> BsucarListaCuidadoresPorTerapeuta(string idTerapeuta);
         Task<Usuario> BuscarUsuarioPorNomeUsuario(string nomeUsuario);
         Task<List<Usuario>> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, string tipoUsuario);
+        Task<List<Usuario>> BuscarUsuariosPorListaDeIds(List<string> usuarioIds);
     }
 }

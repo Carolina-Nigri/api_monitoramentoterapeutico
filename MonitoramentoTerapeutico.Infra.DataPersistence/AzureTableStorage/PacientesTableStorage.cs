@@ -212,5 +212,68 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao validar nome de usuário.", ex);
             }
         }
+
+        public async Task<List<string>> ObterIdsCuidadoresPorIdPaciente(string pacienteId)
+        {
+            try
+            {
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<CuidadorPacienteEntity>(
+                    nameof(CuidadorPacienteEntity),
+                    cp => cp.RowKey == pacienteId);
+
+                if ( listaEntities == null || listaEntities.Count == 0 )
+                {
+                    return null;
+                }
+
+                return listaEntities.Select(e => e.PartitionKey).ToList();
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "ObterIdsCuidadoresPorIdPaciente" },
+                        { "IdPaciente", pacienteId }
+                    });
+                throw new Exception("Erro ao obter cuidadores por id do paciente.", ex);
+            }
+        }
+
+        public async Task<bool> AdicionarCuidadorAPacienteAsync(string cuidadorId, string pacienteId)
+        {
+            try
+            {
+                var relacionamentoExistente = await _database.BuscarTodasEntidadesAsync<CuidadorPacienteEntity>(
+                    nameof(CuidadorPacienteEntity),
+                    cp => cp.PartitionKey == cuidadorId && cp.RowKey == pacienteId);
+
+                if (relacionamentoExistente != null && relacionamentoExistente.Count > 0)
+                {
+                    return false;
+                }
+
+                var cuidadorPacienteEntity = new CuidadorPacienteEntity
+                {
+                    PartitionKey = cuidadorId,
+                    RowKey = pacienteId,
+                    DataCriacao = DateTime.UtcNow
+                };
+
+                await _database.InserirEntidadeAsync(nameof(CuidadorPacienteEntity), cuidadorPacienteEntity);
+                return true;
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "AdicionarCuidadorAPacienteAsync" },
+                        { "CuidadorId", cuidadorId },
+                        { "PacienteId", pacienteId }
+                    });
+                throw new Exception("Erro ao adicionar cuidador ao paciente.", ex);
+            }
+        }
     }
 }

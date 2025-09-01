@@ -126,5 +126,38 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao criar usuário.", ex);
             }
         }
+
+        public async Task<List<Usuario>> BuscarUsuariosPorListaDeIds(List<string> usuarioIds)
+        {
+            try
+            {
+                var listaEntities = new List<UsuarioEntity>();
+                foreach ( var userId in usuarioIds )
+                {
+                    var filtro = (Expression<Func<UsuarioEntity, bool>>) ( u => u.PartitionKey == userId );
+                    var resultado = await _database.BuscarTodasEntidadesAsync(nameof(UsuarioEntity), filtro);
+                    listaEntities.AddRange(resultado);
+                }
+                
+                if ( listaEntities == null || listaEntities.Count == 0 )
+                {
+                    return null;
+                }
+                
+                var usuarios = new List<Usuario>();
+                listaEntities.ForEach(u => usuarios.Add(_usuarioConverter.Convert(u)));
+
+                return usuarios;
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarUsuariosPorListaDeIds" }
+                    });
+                throw new Exception("Erro ao buscar usuários por lista de ids.", ex);
+            }
+        }
     }
 }

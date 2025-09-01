@@ -6,9 +6,12 @@ using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Domain
 {
-    public class PacientesService(IPacientesRepository pacientesRepository) : IPacientesService
+    public class PacientesService(
+        IPacientesRepository pacientesRepository,
+        IUsuariosRepository usuariosRepository) : IPacientesService
     {
         private readonly IPacientesRepository _pacientesRepository = pacientesRepository;
+        private readonly IUsuariosRepository _usuariosRepository = usuariosRepository;
 
         public async Task<bool> AtualizarPaciente(Paciente paciente)
         {
@@ -41,6 +44,22 @@ namespace MonitoramentoTerapeutico.Domain
         public async Task<bool> ValidarNomeUsuario(string nomeUsuario)
         {
             return await _pacientesRepository.ValidarNomeUsuarioAsync(nomeUsuario);
+        }
+
+        public async Task<List<Usuario>> ObterCuidadoresPorIdPaciente(string pacienteId)
+        {
+            var idsCuidadores = await _pacientesRepository.ObterIdsCuidadoresPorIdPaciente(pacienteId);
+            if (idsCuidadores == null || idsCuidadores.Count == 0)
+            {
+                return null;
+            }
+            
+            return await _usuariosRepository.BuscarUsuariosPorListaDeIds(idsCuidadores);
+        }
+
+        public async Task<bool> AdicionarCuidadorAPaciente(string cuidadorId, string pacienteId)
+        {
+            return await _pacientesRepository.AdicionarCuidadorAPacienteAsync(cuidadorId, pacienteId);
         }
     }
 }
