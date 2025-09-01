@@ -1,24 +1,41 @@
 ﻿using MonitoramentoTerapeutico.Domain.Interfaces;
 using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
+using MonitoramentoTerapeutico.Shared;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Domain
 {
-    public class UsuariosService(IUsuariosRepository usuariosRepository) : IUsuariosService
+    public class UsuariosService(
+        IUsuariosRepository usuariosRepository,
+        IPacientesService pacientesService
+        ) : IUsuariosService
     {
         private readonly IUsuariosRepository _usuariosRepository = usuariosRepository;
+        private readonly IPacientesService _pacientesService = pacientesService;
 
-        public async Task<bool> CriarUsuarioAsync(Usuario novoUsuario)
+        public async Task<Usuario> CriarUsuarioAsync(Usuario novoUsuario, string idPaciente)
         {
             var usuario = await _usuariosRepository.BuscarUsuarioPorNomeUsuario(novoUsuario.NomeUsuario);
             if (usuario != null)
             {
                 throw new Exception("O nome de usuário fornecido já existe.");
             }
-            return await _usuariosRepository.CriarUsuarioAsync(novoUsuario);
+            
+            var sucesso = await _usuariosRepository.CriarUsuarioAsync(novoUsuario);
+            if (!sucesso)
+            {
+                return null;
+            }
+
+            if (novoUsuario.Tipo == AppConstants.TipoUsuario.Cuidador && !string.IsNullOrEmpty(idPaciente))
+            {
+                await _pacientesService.AdicionarCuidadorAPaciente(novoUsuario.Id, idPaciente);
+            }
+            
+            return novoUsuario;
         }
 
         public async Task<List<Usuario>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta)

@@ -93,5 +93,31 @@ namespace MonitoramentoTerapeutico.Controllers
                 return BadRequest(new { sucesso = false, mensagem = "Não foi possível adicionar o cuidador. O relacionamento pode já existir." });
             }
         }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpDelete("cuidador")]
+        public async Task<IActionResult> RemoverCuidadorDePaciente([FromQuery] string cuidadorId, [FromQuery] string pacienteId)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "ID do paciente é obrigatório." });
+            }
+
+            if (string.IsNullOrWhiteSpace(cuidadorId))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "ID do cuidador é obrigatório." });
+            }
+
+            var resultado = await _pacientesAppService.RemoverCuidadorDePaciente(cuidadorId, pacienteId);
+            
+            if (resultado)
+            {
+                return Ok(new { sucesso = true, mensagem = "Relacionamento cuidador-paciente removido com sucesso." });
+            }
+            else
+            {
+                return BadRequest(new { sucesso = false, mensagem = "Não foi possível remover o relacionamento. O relacionamento pode não existir." });
+            }
+        }
     }
 }

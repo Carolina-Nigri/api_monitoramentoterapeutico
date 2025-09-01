@@ -6,7 +6,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
 {
     public interface IUsuariosService
     {
-        Task<bool> CriarUsuarioAsync(Usuario usuario);
+        Task<Usuario> CriarUsuarioAsync(Usuario usuario, string idPaciente);
         Task<List<Usuario>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta);
         Task<Usuario> BuscarDadosUsuario(string nomeUsuario);
         Task<List<Usuario>> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, string tipoUsuario);

@@ -16,10 +16,12 @@ namespace MonitoramentoTerapeutico.Controllers
     {
         private readonly IUsuariosAppService _usuariosAppService = usuariosAppService;
 
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpPost("criar/{tipo}")]
         public async Task<IActionResult> CriarUsuarioPorTipo(
             [FromRoute] string tipo,
-            [FromBody] Usuario usuario)
+            [FromBody] Usuario usuario,
+            [FromQuery] string idPaciente = null)
         {
             tipo = tipo.ToUpper();
             usuario.Tipo = tipo switch
@@ -34,23 +36,24 @@ namespace MonitoramentoTerapeutico.Controllers
             if (usuario.Tipo == null)
                 return BadRequest(new { sucesso = false, mensagem = "Tipo de usuário inválido." });
 
-            // Políticas de autorização dinâmicas
-            var policy = usuario.Tipo switch
+            try
             {
-                TipoUsuario.Administrador => Policies.AdministradorPolicy,
-                TipoUsuario.Terapeuta => Policies.TerapeutaPolicy,
-                TipoUsuario.Cuidador or TipoUsuario.Assistente => Policies.ProfissionalTerapeuticoPolicy,
-                _ => null
-            };
+                var usuarioCriado = await _usuariosAppService.CriarUsuarioAsync(usuario, idPaciente);
+                if (usuarioCriado != null)
+                {
+                    var mensagem = usuario.Tipo == TipoUsuario.Cuidador && !string.IsNullOrWhiteSpace(idPaciente)
+                        ? "Usuário criado com sucesso e relacionamento cuidador-paciente estabelecido."
+                        : "Usuário criado com sucesso.";
+                        
+                    return Ok(new { sucesso = true, mensagem, usuario = usuarioCriado });
+                }
 
-            if ( policy != null && !User.HasClaim("policy", policy) )
-                return Forbid();
-
-            var resultado = await _usuariosAppService.CriarUsuarioAsync(usuario);
-            if (resultado)
-                return Ok(new { sucesso = true });
-
-            return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o usuário." });
+                return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o usuário." });
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(new { sucesso = false, mensagem = ex.Message });
+            }
         }
 
         [Authorize(Policy = Policies.UsuarioSitePolicy)]
@@ -65,7 +68,7 @@ namespace MonitoramentoTerapeutico.Controllers
             return Ok(usuario);
         }
 
-        //[Authorize(Policy = Policies.AdministradorPolicy)]
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpGet("membros-organizacao/{idOrganizacao}")]
         public async Task<IActionResult> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, [FromQuery] string tipoUsuario = null)
         {

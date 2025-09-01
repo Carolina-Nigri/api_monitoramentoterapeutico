@@ -16,5 +16,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
         Task<bool> ValidarNomeUsuarioAsync(string nomeUsuario);
         Task<List<string>> ObterIdsCuidadoresPorIdPaciente(string pacienteId);
         Task<bool> AdicionarCuidadorAPacienteAsync(string cuidadorId, string pacienteId);
+        Task<bool> RemoverCuidadorDePacienteAsync(string cuidadorId, string pacienteId);
     }
 }

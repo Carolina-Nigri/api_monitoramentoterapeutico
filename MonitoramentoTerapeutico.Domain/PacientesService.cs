@@ -61,5 +61,10 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _pacientesRepository.AdicionarCuidadorAPacienteAsync(cuidadorId, pacienteId);
         }
+
+        public async Task<bool> RemoverCuidadorDePaciente(string cuidadorId, string pacienteId)
+        {
+            return await _pacientesRepository.RemoverCuidadorDePacienteAsync(cuidadorId, pacienteId);
+        }
     }
 }

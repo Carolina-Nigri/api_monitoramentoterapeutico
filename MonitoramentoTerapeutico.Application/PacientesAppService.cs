@@ -65,5 +65,10 @@ namespace MonitoramentoTerapeutico.Application
         {
             return await _pacientesService.AdicionarCuidadorAPaciente(cuidadorId, pacienteId);
         }
+
+        public async Task<bool> RemoverCuidadorDePaciente(string cuidadorId, string pacienteId)
+        {
+            return await _pacientesService.RemoverCuidadorDePaciente(cuidadorId, pacienteId);
+        }
     }
 }

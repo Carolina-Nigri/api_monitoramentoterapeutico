@@ -275,5 +275,36 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao adicionar cuidador ao paciente.", ex);
             }
         }
+
+        public async Task<bool> RemoverCuidadorDePacienteAsync(string cuidadorId, string pacienteId)
+        {
+            try
+            {
+                var relacionamentoExistente = await _database.BuscarTodasEntidadesAsync<CuidadorPacienteEntity>(
+                    nameof(CuidadorPacienteEntity),
+                    cp => cp.PartitionKey == cuidadorId && cp.RowKey == pacienteId);
+
+                if (relacionamentoExistente == null || relacionamentoExistente.Count == 0)
+                {
+                    return false;
+                }
+
+                var entidadeParaDeletar = relacionamentoExistente.First();
+                await _database.DeletarEntidadeAsync(nameof(CuidadorPacienteEntity), entidadeParaDeletar);
+                
+                return true;
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "RemoverCuidadorDePacienteAsync" },
+                        { "CuidadorId", cuidadorId },
+                        { "PacienteId", pacienteId }
+                    });
+                throw new Exception("Erro ao remover cuidador do paciente.", ex);
+            }
+        }
     }
 }
