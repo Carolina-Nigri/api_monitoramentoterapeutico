@@ -19,13 +19,23 @@ namespace MonitoramentoTerapeutico.Controllers
         private readonly IPacientesAppService _pacientesAppService = pacientesAppService;
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
-        [HttpPost("criar-paciente")]
+        [HttpPost("criar")]
         public async Task<IActionResult> CriarPaciente([FromBody] Paciente paciente)
         {
             var resultado = await _pacientesAppService.CriarPaciente(paciente);
             if ( resultado )
-                return Ok(new { sucesso = true });
-            return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o paciente." });
+                return Ok(resultado);
+            return BadRequest("Não foi possível criar o paciente.");
+        }
+
+        [Authorize(Policy = Policies.TerapeutaPolicy)]
+        [HttpDelete("deletar")]
+        public async Task<IActionResult> DeletarPaciente([FromQuery] string idPaciente, [FromQuery] string idTerapeuta)
+        {
+            var resultado = await _pacientesAppService.DeletarPaciente(idPaciente, idTerapeuta);
+            if ( resultado )
+                return Ok(resultado);
+            return BadRequest("Não foi possível criar o paciente.");
         }
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
@@ -34,12 +44,12 @@ namespace MonitoramentoTerapeutico.Controllers
         {
             if (string.IsNullOrWhiteSpace(paciente.Id))
             {
-                return BadRequest(new { sucesso = false, mensagem = "ID do paciente é obrigatório para atualização." });
+                return BadRequest("ID do paciente é obrigatório para atualização.");
             }
 
             if (string.IsNullOrWhiteSpace(paciente.TerapeutaId))
             {
-                return BadRequest(new { sucesso = false, mensagem = "ID do terapeuta é obrigatório para atualização." });
+                return BadRequest("ID do terapeuta é obrigatório para atualização.");
             }
 
             try
@@ -47,16 +57,16 @@ namespace MonitoramentoTerapeutico.Controllers
                 var resultado = await _pacientesAppService.AtualizarPaciente(paciente);
                 if (resultado)
                 {
-                    return Ok(new { sucesso = true, mensagem = "Paciente atualizado com sucesso." });
+                    return Ok(resultado);
                 }
                 else
                 {
-                    return BadRequest(new { sucesso = false, mensagem = "Não foi possível atualizar o paciente." });
+                    return BadRequest("Não foi possível atualizar o paciente.");
                 }
             }
             catch (System.Exception ex)
             {
-                return BadRequest(new { sucesso = false, mensagem = ex.Message });
+                return BadRequest(ex.Message);
             }
         }
 
@@ -80,7 +90,7 @@ namespace MonitoramentoTerapeutico.Controllers
         {
             if (string.IsNullOrWhiteSpace(nomeUsuario))
             {
-                return BadRequest(new { sucesso = false, mensagem = "Nome de usuário é obrigatório." });
+                return BadRequest("Nome de usuário é obrigatório.");
             }
 
             var existe = await _pacientesAppService.ValidarNomeUsuarioDoPaciente(nomeUsuario);
@@ -106,23 +116,23 @@ namespace MonitoramentoTerapeutico.Controllers
         {
             if (string.IsNullOrWhiteSpace(pacienteId))
             {
-                return BadRequest(new { sucesso = false, mensagem = "ID do paciente é obrigatório." });
+                return BadRequest("ID do paciente é obrigatório.");
             }
 
             if (string.IsNullOrWhiteSpace(cuidadorId))
             {
-                return BadRequest(new { sucesso = false, mensagem = "ID do cuidador é obrigatório." });
+                return BadRequest("ID do cuidador é obrigatório.");
             }
 
             var resultado = await _pacientesAppService.AdicionarCuidadorAPaciente(cuidadorId, pacienteId);
             
             if (resultado)
             {
-                return Ok(new { sucesso = true, mensagem = "Cuidador adicionado ao paciente com sucesso." });
+                return Ok(resultado);
             }
             else
             {
-                return BadRequest(new { sucesso = false, mensagem = "Não foi possível adicionar o cuidador. O relacionamento pode já existir." });
+                return BadRequest("Não foi possível adicionar o cuidador. O relacionamento pode já existir.");
             }
         }
 
@@ -132,23 +142,100 @@ namespace MonitoramentoTerapeutico.Controllers
         {
             if (string.IsNullOrWhiteSpace(pacienteId))
             {
-                return BadRequest(new { sucesso = false, mensagem = "ID do paciente é obrigatório." });
+                return BadRequest("ID do paciente é obrigatório.");
             }
 
             if (string.IsNullOrWhiteSpace(cuidadorId))
             {
-                return BadRequest(new { sucesso = false, mensagem = "ID do cuidador é obrigatório." });
+                return BadRequest("ID do cuidador é obrigatório.");
             }
 
             var resultado = await _pacientesAppService.RemoverCuidadorDePaciente(cuidadorId, pacienteId);
             
             if (resultado)
             {
-                return Ok(new { sucesso = true, mensagem = "Relacionamento cuidador-paciente removido com sucesso." });
+                return Ok(resultado);
             }
             else
             {
-                return BadRequest(new { sucesso = false, mensagem = "Não foi possível remover o relacionamento. O relacionamento pode não existir." });
+                return BadRequest("Não foi possível remover o relacionamento. O relacionamento pode não existir.");
+            }
+        }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpGet("niveis")]
+        public async Task<IActionResult> ObterNiveisDificuldadePorPaciente([FromQuery] string pacienteId)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+            {
+                return BadRequest("ID do paciente é obrigatório.");
+            }
+
+            try
+            {
+                var niveis = await _pacientesAppService.ObterNiveisDificuldadePorPaciente(pacienteId);
+                return Ok(niveis);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpPost("niveis")]
+        public async Task<IActionResult> CriarOuAtualizarNivelDificuldade([FromBody] NivelDificuldade nivelDificuldade)
+        {
+            if (string.IsNullOrWhiteSpace(nivelDificuldade.PacienteId))
+            {
+                return BadRequest("ID do paciente é obrigatório.");
+            }
+
+            if (string.IsNullOrWhiteSpace(nivelDificuldade.Categoria))
+            {
+                return BadRequest("Categoria é obrigatória.");
+            }
+
+            try
+            {
+                var resultado = await _pacientesAppService.CriarOuAtualizarNivelDificuldade(nivelDificuldade);
+                return Ok(resultado);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpDelete("niveis")]
+        public async Task<IActionResult> DeletarNivelDificuldade([FromQuery] string pacienteId, [FromQuery] string categoria)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+            {
+                return BadRequest("ID do paciente é obrigatório.");
+            }
+
+            if (string.IsNullOrWhiteSpace(categoria))
+            {
+                return BadRequest("Categoria é obrigatória.");
+            }
+
+            try
+            {
+                var resultado = await _pacientesAppService.DeletarNivelDificuldade(pacienteId, categoria);
+                if (resultado)
+                {
+                    return Ok(resultado);
+                }
+                else
+                {
+                    return BadRequest("Não foi possível deletar o nível de dificuldade.");
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
             }
         }
     }

@@ -16,5 +16,8 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
         Task<List<UsuarioDto>> ObterCuidadoresPorIdPaciente(string pacienteId);
         Task<bool> AdicionarCuidadorAPaciente(string cuidadorId, string pacienteId);
         Task<bool> RemoverCuidadorDePaciente(string cuidadorId, string pacienteId);
+        Task<List<NivelDificuldadeDto>> ObterNiveisDificuldadePorPaciente(string pacienteId);
+        Task<NivelDificuldadeDto> CriarOuAtualizarNivelDificuldade(NivelDificuldade nivelDificuldade);
+        Task<bool> DeletarNivelDificuldade(string pacienteId, string categoria);
     }
 }

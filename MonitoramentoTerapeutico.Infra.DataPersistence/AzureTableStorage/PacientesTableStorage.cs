@@ -2,6 +2,7 @@
 using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Interfaces;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
+using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Converters;
 using MonitoramentoTerapeutico.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -304,6 +305,84 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                         { "PacienteId", pacienteId }
                     });
                 throw new Exception("Erro ao remover cuidador do paciente.", ex);
+            }
+        }
+
+        public async Task<List<NivelDificuldade>> ObterNiveisDificuldadePorPacienteAsync(string pacienteId)
+        {
+            try
+            {
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<NivelDificuldadeEntity>(
+                    nameof(NivelDificuldadeEntity),
+                    nd => nd.PartitionKey == pacienteId);
+
+                if (listaEntities == null || listaEntities.Count == 0)
+                {
+                    return null;
+                }
+
+                var niveisConverter = new NivelDificuldadeEntityConverter();
+                var niveis = new List<NivelDificuldade>();
+                listaEntities.ForEach(nd => niveis.Add(niveisConverter.Convert(nd)));
+
+                return niveis;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "ObterNiveisDificuldadePorPacienteAsync" },
+                        { "PacienteId", pacienteId }
+                    });
+                throw new Exception("Erro ao obter níveis de dificuldade por paciente.", ex);
+            }
+        }
+
+        public async Task<NivelDificuldade> CriarOuAtualizarNivelDificuldadeAsync(NivelDificuldade nivelDificuldade)
+        {
+            try
+            {
+                var niveisConverter = new NivelDificuldadeEntityConverter();
+                await _database.InserirOuAtualizarEntidadeAsync(nameof(NivelDificuldadeEntity), niveisConverter.Convert(nivelDificuldade));
+                return nivelDificuldade;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "CriarNivelDificuldadeAsync" },
+                        { "PacienteId", nivelDificuldade.PacienteId },
+                        { "Categoria", nivelDificuldade.Categoria }
+                    });
+                throw new Exception("Erro ao criar nível de dificuldade.", ex);
+            }
+        }
+
+        public async Task<bool> DeletarNivelDificuldadeAsync(string pacienteId, string categoria)
+        {
+            try
+            {
+                await _database.DeletarEntidadeAsync(
+                    nameof(NivelDificuldadeEntity),
+                    new NivelDificuldadeEntity
+                    {
+                        PartitionKey = pacienteId,
+                        RowKey = categoria
+                    });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "DeletarNivelDificuldadeAsync" },
+                        { "PacienteId", pacienteId },
+                        { "Categoria", categoria }
+                    });
+                throw new Exception("Erro ao deletar nível de dificuldade.", ex);
             }
         }
     }

@@ -70,5 +70,22 @@ namespace MonitoramentoTerapeutico.Application
         {
             return await _pacientesService.RemoverCuidadorDePaciente(cuidadorId, pacienteId);
         }
+
+        public async Task<List<NivelDificuldadeDto>> ObterNiveisDificuldadePorPaciente(string pacienteId)
+        {
+            var niveis = await _pacientesService.ObterNiveisDificuldadePorPaciente(pacienteId);
+            return _mapper.Map<List<NivelDificuldadeDto>>(niveis);
+        }
+
+        public async Task<NivelDificuldadeDto> CriarOuAtualizarNivelDificuldade(NivelDificuldade nivelDificuldade)
+        {
+            var nivel = await _pacientesService.CriarOuAtualizarNivelDificuldade(nivelDificuldade);
+            return _mapper.Map<NivelDificuldadeDto>(nivel);
+        }
+
+        public async Task<bool> DeletarNivelDificuldade(string pacienteId, string categoria)
+        {
+            return await _pacientesService.DeletarNivelDificuldade(pacienteId, categoria);
+        }
     }
 }

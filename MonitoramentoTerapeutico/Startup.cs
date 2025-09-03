@@ -84,10 +84,10 @@ namespace MonitoramentoTerapeutico
                 .AddPolicy(Policies.ClienteApiPolicy, policy =>
                     policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente))
                 .AddPolicy(Policies.AdministradorPolicy, policy =>
-                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente)
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
                             .RequireClaim(ClaimTypes.Role, TipoUsuario.Administrador))
                 .AddPolicy(Policies.TerapeutaPolicy, policy =>
-                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Cliente)
+                    policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
                             .RequireClaim(ClaimTypes.Role, TipoUsuario.Terapeuta, TipoUsuario.Administrador))
                 .AddPolicy(Policies.ProfissionalTerapeuticoPolicy, policy =>
                     policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)

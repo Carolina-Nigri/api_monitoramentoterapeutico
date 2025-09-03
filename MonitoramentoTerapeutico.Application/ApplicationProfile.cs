@@ -10,6 +10,7 @@ namespace MonitoramentoTerapeutico.Application
         {
             CreateMap<UsuarioDto, Usuario>(MemberList.Destination).ReverseMap();
             CreateMap<PacienteDto, Paciente>(MemberList.Destination).ReverseMap();
+            CreateMap<NivelDificuldadeDto, NivelDificuldade>(MemberList.Destination).ReverseMap();
         }   
     }
 }

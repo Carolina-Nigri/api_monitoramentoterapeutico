@@ -66,5 +66,20 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _pacientesRepository.RemoverCuidadorDePacienteAsync(cuidadorId, pacienteId);
         }
+
+        public async Task<List<NivelDificuldade>> ObterNiveisDificuldadePorPaciente(string pacienteId)
+        {
+            return await _pacientesRepository.ObterNiveisDificuldadePorPacienteAsync(pacienteId);
+        }
+
+        public async Task<NivelDificuldade> CriarOuAtualizarNivelDificuldade(NivelDificuldade nivelDificuldade)
+        {
+            return await _pacientesRepository.CriarOuAtualizarNivelDificuldadeAsync(nivelDificuldade);
+        }
+
+        public async Task<bool> DeletarNivelDificuldade(string pacienteId, string categoria)
+        {
+            return await _pacientesRepository.DeletarNivelDificuldadeAsync(pacienteId, categoria);
+        }
     }
 }
