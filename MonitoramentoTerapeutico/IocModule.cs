@@ -23,9 +23,8 @@ namespace MonitoramentoTerapeutico
         {
             ConfigurarInjecoesApplicationLayer(builder);
             ConfigurarInjecoesDomainLayer(builder);
-            ConfigurarInjecoesInfrastructureLayer(builder);
+            ConfigurarInjecoesDataPersistence(builder);
             ConfigurarInjecoesShared(builder);
-            ConfigurarInjecoesUtils(builder);
         }
 
         private static void ConfigurarInjecoesApplicationLayer(ContainerBuilder builder)
@@ -36,9 +35,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<AuthAppService>().As<IAuthAppService>();
             builder.RegisterType<OrganizacaoClienteAppService>().As<IOrganizacaoClienteAppService>();
             builder.RegisterType<PacientesAppService>().As<IPacientesAppService>();
-
-            // Converter
-            //builder.RegisterType<RequestConverter>().As<IOneWayConverter<MeuRequest, Request>>();
+            builder.RegisterType<MetasTerapeuticasAppService>().As<IMetasTerapeuticasAppService>();
         }
 
         private static void ConfigurarInjecoesDomainLayer(ContainerBuilder builder)
@@ -49,6 +46,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<UsuariosTableStorage>().As<IUsuariosRepository>();
             builder.RegisterType<OrganizacaoClienteTableStorage>().As<IOrganizacaoClienteRepository>();
             builder.RegisterType<PacientesTableStorage>().As<IPacientesRepository>();
+            builder.RegisterType<MetasTerapeuticasTableStorage>().As<IMetasTerapeuticasRepository>();
 
             // Services
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
@@ -57,15 +55,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<AuthService>().As<IAuthService>();
             builder.RegisterType<OrganizacaoClienteService>().As<IOrganizacaoClienteService>();
             builder.RegisterType<PacientesService>().As<IPacientesService>();
-
-            // Data Agents
-            //builder.RegisterType<XXXXXAgent>().As<IXXXXXAgent>();
-        }
-
-        private static void ConfigurarInjecoesInfrastructureLayer(ContainerBuilder builder)
-        {
-            ConfigurarInjecoesDataAgents(builder);
-            ConfigurarInjecoesDataPersistence(builder);
+            builder.RegisterType<MetasTerapeuticasService>().As<IMetasTerapeuticasService>();
         }
 
         private static void ConfigurarInjecoesDataPersistence(ContainerBuilder builder)
@@ -87,36 +77,12 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<UsuarioEntityConverter>().As<ITwoWayConverter<UsuarioEntity, Usuario>>();
             builder.RegisterType<OrganizacaoClienteEntityConverter>().As<ITwoWayConverter<OrganizacaoClienteEntity, OrganizacaoCliente>>();
             builder.RegisterType<PacienteEntityConverter>().As<ITwoWayConverter<PacienteEntity, Paciente>>();
-        }
-
-        private static void ConfigurarInjecoesDataAgents(ContainerBuilder builder)
-        {
-            //builder.Register(c =>
-            //{
-            //    var config = c.Resolve<IApplicationSettings>();
-            //    var memoryCache = c.Resolve<IMemoryCache>();
-
-            //    var options = new RestClientOptions(config.MinhaUrl);
-
-            //    return new MeuTokenService(
-            //        new RestClient(options),
-            //        config,
-            //        memoryCache
-            //    );
-
-            //}).As<IMeuTokenService>().SingleInstance();
-
-            //builder.RegisterType<XXXService>().As<IXXXService>();
+            builder.RegisterType<MetaTerapeuticaEntityConverter>().As<ITwoWayConverter<MetaTerapeuticaEntity, MetaTerapeutica>>();
         }
 
         private static void ConfigurarInjecoesShared(ContainerBuilder builder)
         {
             builder.RegisterType<ApplicationInsightsLogger>().As<IApplicationLogger>().SingleInstance();
-        }
-
-        private static void ConfigurarInjecoesUtils(ContainerBuilder builder)
-        {
-            //builder.RegisterType<RandomUtils>().SingleInstance();
         }
     }
 }
