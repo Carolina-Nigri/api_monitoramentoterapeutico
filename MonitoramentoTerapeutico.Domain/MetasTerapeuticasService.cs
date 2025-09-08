@@ -1,6 +1,7 @@
 using MonitoramentoTerapeutico.Domain.Interfaces;
 using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -53,6 +54,28 @@ namespace MonitoramentoTerapeutico.Domain
             return await _metasTerapeuticasRepository.ListarMetasTerapeuticasPorPacienteAsync(pacienteId);
         }
 
+        public async Task<bool> DeletarTodasMetasTerapeuticasPorPacienteAsync(string pacienteId)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+                return false;
+
+            try
+            {
+                var metas = await _metasTerapeuticasRepository.ListarMetasTerapeuticasPorPacienteAsync(pacienteId);
+                
+                foreach (var meta in metas)
+                {
+                    await _metasTerapeuticasRepository.DeletarMetaTerapeuticaAsync(meta.Id, meta.PacienteId);
+                }
+                
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public async Task<bool> ValidarMetaTerapeuticaAsync(MetaTerapeutica meta)
         {
             if (meta == null)
@@ -74,6 +97,9 @@ namespace MonitoramentoTerapeutico.Domain
                 return false;
 
             if (meta.DataConclusao.HasValue && meta.DataConclusao.Value < meta.DataInicio)
+                return false;
+
+            if (meta.Progresso.HasValue && (meta.Progresso.Value < 0 || meta.Progresso.Value > meta.Objetivo))
                 return false;
 
             return await Task.FromResult(true);

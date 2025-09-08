@@ -80,7 +80,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                         { "Método", "DeletarPacienteAsync" },
                         { "IdPaciente", pacienteId }
                     });
-                throw new Exception("Erro ao atualizar paciente.", ex);
+                throw new Exception("Erro ao deletar paciente.", ex);
             }
         }
 
@@ -383,6 +383,66 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                         { "Categoria", categoria }
                     });
                 throw new Exception("Erro ao deletar nível de dificuldade.", ex);
+            }
+        }
+
+        public async Task<bool> DeletarTodasRelacoesCuidadorPacienteAsync(string pacienteId)
+        {
+            try
+            {
+                var relacionamentos = await _database.BuscarTodasEntidadesAsync<CuidadorPacienteEntity>(
+                    nameof(CuidadorPacienteEntity),
+                    cp => cp.RowKey == pacienteId);
+
+                if (relacionamentos != null && relacionamentos.Count > 0)
+                {
+                    foreach (var relacionamento in relacionamentos)
+                    {
+                        await _database.DeletarEntidadeAsync(nameof(CuidadorPacienteEntity), relacionamento);
+                    }
+                }
+                
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "DeletarTodasRelacoesCuidadorPacienteAsync" },
+                        { "PacienteId", pacienteId }
+                    });
+                throw new Exception("Erro ao deletar relações cuidador/paciente.", ex);
+            }
+        }
+
+        public async Task<bool> DeletarTodosNiveisDificuldadePorPacienteAsync(string pacienteId)
+        {
+            try
+            {
+                var niveis = await _database.BuscarTodasEntidadesAsync<NivelDificuldadeEntity>(
+                    nameof(NivelDificuldadeEntity),
+                    nd => nd.PartitionKey == pacienteId);
+
+                if (niveis != null && niveis.Count > 0)
+                {
+                    foreach (var nivel in niveis)
+                    {
+                        await _database.DeletarEntidadeAsync(nameof(NivelDificuldadeEntity), nivel);
+                    }
+                }
+                
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "DeletarTodosNiveisDificuldadePorPacienteAsync" },
+                        { "PacienteId", pacienteId }
+                    });
+                throw new Exception("Erro ao deletar níveis de dificuldade do paciente.", ex);
             }
         }
     }

@@ -11,5 +11,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
         Task<bool> DeletarMetaTerapeuticaAsync(string id, string pacienteId);
         Task<List<MetaTerapeutica>> ListarMetasTerapeuticasPorPacienteAsync(string pacienteId);
         Task<bool> ValidarMetaTerapeuticaAsync(MetaTerapeutica meta);
+        Task<bool> DeletarTodasMetasTerapeuticasPorPacienteAsync(string pacienteId);
     }
 }

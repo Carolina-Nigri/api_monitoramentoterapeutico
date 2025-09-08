@@ -8,10 +8,18 @@ namespace MonitoramentoTerapeutico.Domain
 {
     public class PacientesService(
         IPacientesRepository pacientesRepository,
-        IUsuariosRepository usuariosRepository) : IPacientesService
+        IUsuariosRepository usuariosRepository,
+        IMetasTerapeuticasService metasTerapeuticasService,
+        IMetricasDesempenhoService metricasDesempenhoService,
+        ISessaoInterativaService sessaoInterativaService,
+        IHabilidadesService habilidadesService) : IPacientesService
     {
         private readonly IPacientesRepository _pacientesRepository = pacientesRepository;
         private readonly IUsuariosRepository _usuariosRepository = usuariosRepository;
+        private readonly IMetasTerapeuticasService _metasTerapeuticasService = metasTerapeuticasService;
+        private readonly IMetricasDesempenhoService _metricasDesempenhoService = metricasDesempenhoService;
+        private readonly ISessaoInterativaService _sessaoInterativaService = sessaoInterativaService;
+        private readonly IHabilidadesService _habilidadesService = habilidadesService;
 
         public async Task<bool> AtualizarPaciente(Paciente paciente)
         {
@@ -25,7 +33,33 @@ namespace MonitoramentoTerapeutico.Domain
 
         public async Task<bool> DeletarPaciente(string pacienteId, string terapeutaId)
         {
-            return await _pacientesRepository.DeletarPacienteAsync(pacienteId, terapeutaId);
+            try
+            {
+                // 1. Deletar habilidades avaliadas (dependem de sessões)
+                await _habilidadesService.DeletarTodasHabilidadesAvaliadasPorPacienteAsync(pacienteId);
+                
+                // 2. Deletar sessões interativas 
+                await _sessaoInterativaService.DeletarTodasSessoesInterativasPorPacienteAsync(pacienteId);
+                
+                // 3. Deletar métricas de desempenho
+                await _metricasDesempenhoService.DeletarTodasMetricasPorPaciente(pacienteId);
+                
+                // 4. Deletar metas terapêuticas
+                await _metasTerapeuticasService.DeletarTodasMetasTerapeuticasPorPacienteAsync(pacienteId);
+                
+                // 5. Deletar níveis de dificuldade
+                await DeletarTodosNiveisDificuldadePorPaciente(pacienteId);
+                
+                // 6. Deletar relações cuidador/paciente
+                await DeletarTodasRelacoesCuidadorPaciente(pacienteId);
+                
+                // 7. Deletar paciente
+                return await _pacientesRepository.DeletarPacienteAsync(pacienteId, terapeutaId);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public async Task<List<Paciente>> ListarPacientes(string idUsuario, bool ehCuidador)
@@ -80,6 +114,16 @@ namespace MonitoramentoTerapeutico.Domain
         public async Task<bool> DeletarNivelDificuldade(string pacienteId, string categoria)
         {
             return await _pacientesRepository.DeletarNivelDificuldadeAsync(pacienteId, categoria);
+        }
+
+        public async Task<bool> DeletarTodasRelacoesCuidadorPaciente(string pacienteId)
+        {
+            return await _pacientesRepository.DeletarTodasRelacoesCuidadorPacienteAsync(pacienteId);
+        }
+
+        public async Task<bool> DeletarTodosNiveisDificuldadePorPaciente(string pacienteId)
+        {
+            return await _pacientesRepository.DeletarTodosNiveisDificuldadePorPacienteAsync(pacienteId);
         }
     }
 }

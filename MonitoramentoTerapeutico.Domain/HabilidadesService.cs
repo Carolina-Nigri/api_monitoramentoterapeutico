@@ -19,5 +19,13 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _habilidadesRepository.BuscarListaCategoriasHabilidadesAsync();
         }
+
+        public async Task<bool> DeletarTodasHabilidadesAvaliadasPorPacienteAsync(string pacienteId)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+                return false;
+
+             return await _habilidadesRepository.DeletarTodasHabilidadesAvaliadasPorPacienteAsync(pacienteId);
+        }
     }
 }

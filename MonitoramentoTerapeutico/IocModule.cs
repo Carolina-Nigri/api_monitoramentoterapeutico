@@ -36,6 +36,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<OrganizacaoClienteAppService>().As<IOrganizacaoClienteAppService>();
             builder.RegisterType<PacientesAppService>().As<IPacientesAppService>();
             builder.RegisterType<MetasTerapeuticasAppService>().As<IMetasTerapeuticasAppService>();
+            builder.RegisterType<MetricasDesempenhoAppService>().As<IMetricasDesempenhoAppService>();
         }
 
         private static void ConfigurarInjecoesDomainLayer(ContainerBuilder builder)
@@ -47,6 +48,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<OrganizacaoClienteTableStorage>().As<IOrganizacaoClienteRepository>();
             builder.RegisterType<PacientesTableStorage>().As<IPacientesRepository>();
             builder.RegisterType<MetasTerapeuticasTableStorage>().As<IMetasTerapeuticasRepository>();
+            builder.RegisterType<MetricasDesempenhoTableStorage>().As<IMetricasDesempenhoRepository>();
 
             // Services
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
@@ -56,6 +58,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<OrganizacaoClienteService>().As<IOrganizacaoClienteService>();
             builder.RegisterType<PacientesService>().As<IPacientesService>();
             builder.RegisterType<MetasTerapeuticasService>().As<IMetasTerapeuticasService>();
+            builder.RegisterType<MetricasDesempenhoService>().As<IMetricasDesempenhoService>();
         }
 
         private static void ConfigurarInjecoesDataPersistence(ContainerBuilder builder)
@@ -78,6 +81,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<OrganizacaoClienteEntityConverter>().As<ITwoWayConverter<OrganizacaoClienteEntity, OrganizacaoCliente>>();
             builder.RegisterType<PacienteEntityConverter>().As<ITwoWayConverter<PacienteEntity, Paciente>>();
             builder.RegisterType<MetaTerapeuticaEntityConverter>().As<ITwoWayConverter<MetaTerapeuticaEntity, MetaTerapeutica>>();
+            builder.RegisterType<MetricaDesempenhoEntityConverter>().As<ITwoWayConverter<MetricaDesempenhoEntity, MetricaDesempenho>>();
         }
 
         private static void ConfigurarInjecoesShared(ContainerBuilder builder)

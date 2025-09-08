@@ -36,5 +36,35 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao salvar sessão interativa.", ex);
             }
         }
+
+        public async Task<bool> DeletarTodasSessoesInterativasPorPacienteAsync(string pacienteId)
+        {
+            try
+            {
+                var sessoes = await _database.BuscarTodasEntidadesAsync<SessaoInterativaEntity>(
+                    nameof(SessaoInterativaEntity),
+                    cp => cp.RowKey == pacienteId);
+
+                if ( sessoes != null && sessoes.Count > 0 )
+                {
+                    foreach ( var sessao in sessoes )
+                    {
+                        await _database.DeletarEntidadeAsync(nameof(SessaoInterativaEntity), sessao);
+                    }
+                }
+
+                return true;
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "DeletarTodasSessoesInterativasPorPacienteAsync" },
+                        { "PacienteId", pacienteId }
+                    });
+                throw new Exception("Erro ao deletar sessões interativas.", ex);
+            }
+        }
     }
 }

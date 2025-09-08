@@ -8,5 +8,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
     {
         Task<List<Habilidade>> BuscarListaHabilidades();
         Task<List<string>> ListarCategoriasHabilidades();
+        Task<bool> DeletarTodasHabilidadesAvaliadasPorPacienteAsync(string pacienteId);
     }
 }
