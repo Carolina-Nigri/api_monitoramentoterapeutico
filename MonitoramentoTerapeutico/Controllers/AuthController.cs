@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
+using MonitoramentoTerapeutico.Shared.Interfaces;
 using System.Threading.Tasks;
 using static MonitoramentoTerapeutico.Shared.AppConstants;
 
@@ -9,15 +10,22 @@ namespace MonitoramentoTerapeutico.Controllers
 {
     [ApiController]
     [Route("api/auth")]
-    public class AuthController(IAuthAppService authAppService) : ControllerBase
+    public class AuthController(
+        IAuthAppService authAppService,
+        IApplicationLogger logger) : ControllerBase
     {
         private readonly IAuthAppService _authAppService = authAppService;
+        private readonly IApplicationLogger _logger = logger;
 
         [Authorize(Policy = Policies.ClienteApiPolicy)]
         [HttpPost("login-paciente")]
         [Consumes("application/x-www-form-urlencoded")]
         public async Task<IActionResult> LoginJogoPaciente([FromForm] string username, [FromForm] string password)
         {
+            _logger.RegistrarEvento("LoginPacienteRequest", new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "username", username ?? "N/A" }
+            });
             return Ok();
         }
 
@@ -25,6 +33,13 @@ namespace MonitoramentoTerapeutico.Controllers
         [Consumes("application/x-www-form-urlencoded")]
         public async Task<IActionResult> Token([FromForm] TokenRequestForm form)
         {
+            _logger.RegistrarEvento("TokenRequest", new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "grant_type", form.GrantType },
+                { "client_id", form.ClientId ?? "N/A" },
+                { "username", form.Username ?? "N/A" }
+            });
+
             if ( form.GrantType == "client_credentials" )
             {
                 return await TokenCliente(form);
