@@ -12,5 +12,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
         Task<Usuario> BuscarUsuarioPorNomeUsuario(string nomeUsuario);
         Task<List<Usuario>> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, string tipoUsuario);
         Task<List<Usuario>> BuscarUsuariosPorListaDeIds(List<string> usuarioIds);
+        Task<bool> ValidarNomeUsuarioAsync(string nomeUsuario);
     }
 }

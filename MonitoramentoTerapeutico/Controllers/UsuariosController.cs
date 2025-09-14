@@ -108,5 +108,18 @@ namespace MonitoramentoTerapeutico.Controllers
                 return BadRequest(new { sucesso = false, mensagem = ex.Message });
             }
         }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpGet("validar-nome-usuario")]
+        public async Task<IActionResult> ValidarNomeUsuario([FromQuery] string nomeUsuario)
+        {
+            if ( string.IsNullOrWhiteSpace(nomeUsuario) )
+            {
+                return BadRequest("Nome de usuário é obrigatório.");
+            }
+
+            var existe = await _usuariosAppService.ValidarNomeUsuario(nomeUsuario);
+            return Ok(new { sucesso = true, existe });
+        }
     }
 }

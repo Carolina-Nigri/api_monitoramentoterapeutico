@@ -63,5 +63,10 @@ namespace MonitoramentoTerapeutico.Application
             var usuarios = await _usuariosService.BuscarMembrosOrganizacaoPorTipoUsuario(idOrganizacao, tipoUsuario);
             return _mapper.Map<List<UsuarioDto>>(usuarios);
         }
+
+        public async Task<bool> ValidarNomeUsuario(string nomeUsuario)
+        {
+            return await _usuariosService.ValidarNomeUsuarioAsync(nomeUsuario);
+        }
     }
 }
