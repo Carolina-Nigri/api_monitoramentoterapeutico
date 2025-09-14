@@ -17,14 +17,33 @@ namespace MonitoramentoTerapeutico.Application
         private readonly IUsuariosService _usuariosService = usuariosService;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<bool> CriarUsuarioAsync(Usuario usuario)
+        public async Task<UsuarioDto> CriarUsuarioAsync(Usuario usuario, string idPaciente)
         {
             var senha = $"{usuario.NomeUsuario}@123";
-            usuario.Id = Guid.NewGuid().ToString();
             usuario.Senha = HashUtils.GerarHashSha256(senha);
             usuario.DataCriacao = DateTime.UtcNow;
             usuario.Ativo = true;
-            return await _usuariosService.CriarUsuarioAsync(usuario);
+            
+            var usuarioCriado = await _usuariosService.CriarUsuarioAsync(usuario, idPaciente);
+            
+            if (usuarioCriado != null)
+            {
+                return _mapper.Map<UsuarioDto>(usuarioCriado);
+            }
+            
+            return null;
+        }
+
+        public async Task<UsuarioDto> AtualizarUsuarioAsync(Usuario usuario)
+        {
+            var usuarioAtualizado = await _usuariosService.AtualizarUsuarioAsync(usuario);
+            
+            if (usuarioAtualizado != null)
+            {
+                return _mapper.Map<UsuarioDto>(usuarioAtualizado);
+            }
+            
+            return null;
         }
 
         public async Task<List<UsuarioDto>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta)
@@ -37,6 +56,17 @@ namespace MonitoramentoTerapeutico.Application
         {
             var usuario = await _usuariosService.BuscarDadosUsuario(nomeUsuario);
             return _mapper.Map<UsuarioDto>(usuario);
+        }
+
+        public async Task<List<UsuarioDto>> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, string tipoUsuario)
+        {
+            var usuarios = await _usuariosService.BuscarMembrosOrganizacaoPorTipoUsuario(idOrganizacao, tipoUsuario);
+            return _mapper.Map<List<UsuarioDto>>(usuarios);
+        }
+
+        public async Task<bool> ValidarNomeUsuario(string nomeUsuario)
+        {
+            return await _usuariosService.ValidarNomeUsuarioAsync(nomeUsuario);
         }
     }
 }

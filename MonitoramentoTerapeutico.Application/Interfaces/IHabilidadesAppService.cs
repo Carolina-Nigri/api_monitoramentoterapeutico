@@ -7,5 +7,6 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
     public interface IHabilidadesAppService
     {
         Task<List<Habilidade>> BuscarListaHabilidades();
+        Task<List<string>> ListarCategoriasHabilidades();
     }
 }

@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
-using MonitoramentoTerapeutico.Shared.Interfaces;
 using System.Net.Mime;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -13,20 +12,48 @@ namespace MonitoramentoTerapeutico.Controllers
     [Route("api/usuarios")]
     [Produces(MediaTypeNames.Application.Json)]
     [ApiController]
-    public class UsuariosController(
-        IUsuariosAppService usuariosAppService,
-        IApplicationLogger logger) : ControllerBase
+    public class UsuariosController(IUsuariosAppService usuariosAppService) : ControllerBase
     {
         private readonly IUsuariosAppService _usuariosAppService = usuariosAppService;
-        private readonly IApplicationLogger _logger = logger;
 
-        [HttpPost("criar-usuario")]
-        public async Task<IActionResult> CriarUsuario([FromBody] Usuario usuario)
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpPost("criar/{tipo}")]
+        public async Task<IActionResult> CriarUsuarioPorTipo(
+            [FromRoute] string tipo,
+            [FromBody] Usuario usuario,
+            [FromQuery] string idPaciente = null)
         {
-            var resultado = await _usuariosAppService.CriarUsuarioAsync(usuario);
-            if (resultado)
-                return Ok(new { sucesso = true });
-            return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o usuário." });
+            tipo = tipo.ToUpper();
+            usuario.Tipo = tipo switch
+            {
+                TipoUsuario.Administrador => TipoUsuario.Administrador,
+                TipoUsuario.Terapeuta => TipoUsuario.Terapeuta,
+                TipoUsuario.Cuidador => TipoUsuario.Cuidador,
+                TipoUsuario.Assistente => TipoUsuario.Assistente,
+                _ => null
+            };
+
+            if (usuario.Tipo == null)
+                return BadRequest(new { sucesso = false, mensagem = "Tipo de usuário inválido." });
+
+            try
+            {
+                var usuarioCriado = await _usuariosAppService.CriarUsuarioAsync(usuario, idPaciente);
+                if (usuarioCriado != null)
+                {
+                    var mensagem = usuario.Tipo == TipoUsuario.Cuidador && !string.IsNullOrWhiteSpace(idPaciente)
+                        ? "Usuário criado com sucesso e relacionamento cuidador-paciente estabelecido."
+                        : "Usuário criado com sucesso.";
+                        
+                    return Ok(new { sucesso = true, mensagem, usuario = usuarioCriado });
+                }
+
+                return BadRequest(new { sucesso = false, mensagem = "Não foi possível criar o usuário." });
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(new { sucesso = false, mensagem = ex.Message });
+            }
         }
 
         [Authorize(Policy = Policies.UsuarioSitePolicy)]
@@ -39,6 +66,60 @@ namespace MonitoramentoTerapeutico.Controllers
                 return NotFound();
 
             return Ok(usuario);
+        }
+
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpGet("membros-organizacao/{idOrganizacao}")]
+        public async Task<IActionResult> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, [FromQuery] string tipoUsuario = null)
+        {
+            var resultado = await _usuariosAppService.BuscarMembrosOrganizacaoPorTipoUsuario(idOrganizacao, tipoUsuario);
+            return Ok(resultado);
+        }
+
+
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpPut("atualizar")]
+        public async Task<IActionResult> AtualizarUsuario([FromBody] Usuario usuario)
+        {
+            if (string.IsNullOrWhiteSpace(usuario.Id))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "ID do usuário é obrigatório para atualização." });
+            }
+
+            if (string.IsNullOrWhiteSpace(usuario.NomeUsuario))
+            {
+                return BadRequest(new { sucesso = false, mensagem = "Nome de usuário é obrigatório." });
+            }
+
+            try
+            {
+                var usuarioAtualizado = await _usuariosAppService.AtualizarUsuarioAsync(usuario);
+                if (usuarioAtualizado != null)
+                {
+                    return Ok(new { sucesso = true, mensagem = "Usuário atualizado com sucesso.", usuario = usuarioAtualizado });
+                }
+                else
+                {
+                    return BadRequest(new { sucesso = false, mensagem = "Não foi possível atualizar o usuário." });
+                }
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(new { sucesso = false, mensagem = ex.Message });
+            }
+        }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpGet("validar-nome-usuario")]
+        public async Task<IActionResult> ValidarNomeUsuario([FromQuery] string nomeUsuario)
+        {
+            if ( string.IsNullOrWhiteSpace(nomeUsuario) )
+            {
+                return BadRequest("Nome de usuário é obrigatório.");
+            }
+
+            var existe = await _usuariosAppService.ValidarNomeUsuario(nomeUsuario);
+            return Ok(new { sucesso = true, existe });
         }
     }
 }

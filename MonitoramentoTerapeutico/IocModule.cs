@@ -23,9 +23,8 @@ namespace MonitoramentoTerapeutico
         {
             ConfigurarInjecoesApplicationLayer(builder);
             ConfigurarInjecoesDomainLayer(builder);
-            ConfigurarInjecoesInfrastructureLayer(builder);
+            ConfigurarInjecoesDataPersistence(builder);
             ConfigurarInjecoesShared(builder);
-            ConfigurarInjecoesUtils(builder);
         }
 
         private static void ConfigurarInjecoesApplicationLayer(ContainerBuilder builder)
@@ -35,9 +34,9 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<UsuariosAppService>().As<IUsuariosAppService>();
             builder.RegisterType<AuthAppService>().As<IAuthAppService>();
             builder.RegisterType<OrganizacaoClienteAppService>().As<IOrganizacaoClienteAppService>();
-
-            // Converter
-            //builder.RegisterType<RequestConverter>().As<IOneWayConverter<MeuRequest, Request>>();
+            builder.RegisterType<PacientesAppService>().As<IPacientesAppService>();
+            builder.RegisterType<MetasTerapeuticasAppService>().As<IMetasTerapeuticasAppService>();
+            builder.RegisterType<MetricasDesempenhoAppService>().As<IMetricasDesempenhoAppService>();
         }
 
         private static void ConfigurarInjecoesDomainLayer(ContainerBuilder builder)
@@ -47,6 +46,9 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<SessaoInterativaTableStorage>().As<ISessaoInterativaRepository>();
             builder.RegisterType<UsuariosTableStorage>().As<IUsuariosRepository>();
             builder.RegisterType<OrganizacaoClienteTableStorage>().As<IOrganizacaoClienteRepository>();
+            builder.RegisterType<PacientesTableStorage>().As<IPacientesRepository>();
+            builder.RegisterType<MetasTerapeuticasTableStorage>().As<IMetasTerapeuticasRepository>();
+            builder.RegisterType<MetricasDesempenhoTableStorage>().As<IMetricasDesempenhoRepository>();
 
             // Services
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
@@ -54,15 +56,9 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<UsuariosService>().As<IUsuariosService>();
             builder.RegisterType<AuthService>().As<IAuthService>();
             builder.RegisterType<OrganizacaoClienteService>().As<IOrganizacaoClienteService>();
-
-            // Data Agents
-            //builder.RegisterType<XXXXXAgent>().As<IXXXXXAgent>();
-        }
-
-        private static void ConfigurarInjecoesInfrastructureLayer(ContainerBuilder builder)
-        {
-            ConfigurarInjecoesDataAgents(builder);
-            ConfigurarInjecoesDataPersistence(builder);
+            builder.RegisterType<PacientesService>().As<IPacientesService>();
+            builder.RegisterType<MetasTerapeuticasService>().As<IMetasTerapeuticasService>();
+            builder.RegisterType<MetricasDesempenhoService>().As<IMetricasDesempenhoService>();
         }
 
         private static void ConfigurarInjecoesDataPersistence(ContainerBuilder builder)
@@ -83,36 +79,14 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<HabilidadeAvaliadaEntityConverter>().As<ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada>>();
             builder.RegisterType<UsuarioEntityConverter>().As<ITwoWayConverter<UsuarioEntity, Usuario>>();
             builder.RegisterType<OrganizacaoClienteEntityConverter>().As<ITwoWayConverter<OrganizacaoClienteEntity, OrganizacaoCliente>>();
-        }
-
-        private static void ConfigurarInjecoesDataAgents(ContainerBuilder builder)
-        {
-            //builder.Register(c =>
-            //{
-            //    var config = c.Resolve<IApplicationSettings>();
-            //    var memoryCache = c.Resolve<IMemoryCache>();
-
-            //    var options = new RestClientOptions(config.MinhaUrl);
-
-            //    return new MeuTokenService(
-            //        new RestClient(options),
-            //        config,
-            //        memoryCache
-            //    );
-
-            //}).As<IMeuTokenService>().SingleInstance();
-
-            //builder.RegisterType<XXXService>().As<IXXXService>();
+            builder.RegisterType<PacienteEntityConverter>().As<ITwoWayConverter<PacienteEntity, Paciente>>();
+            builder.RegisterType<MetaTerapeuticaEntityConverter>().As<ITwoWayConverter<MetaTerapeuticaEntity, MetaTerapeutica>>();
+            builder.RegisterType<MetricaDesempenhoEntityConverter>().As<ITwoWayConverter<MetricaDesempenhoEntity, MetricaDesempenho>>();
         }
 
         private static void ConfigurarInjecoesShared(ContainerBuilder builder)
         {
             builder.RegisterType<ApplicationInsightsLogger>().As<IApplicationLogger>().SingleInstance();
-        }
-
-        private static void ConfigurarInjecoesUtils(ContainerBuilder builder)
-        {
-            //builder.RegisterType<RandomUtils>().SingleInstance();
         }
     }
 }

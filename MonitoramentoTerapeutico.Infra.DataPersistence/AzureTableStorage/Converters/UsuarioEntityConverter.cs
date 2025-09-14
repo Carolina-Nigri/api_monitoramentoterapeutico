@@ -1,5 +1,4 @@
-﻿using Azure;
-using MonitoramentoTerapeutico.Domain.Models;
+﻿using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
 using MonitoramentoTerapeutico.Shared.Interfaces;
 
@@ -15,6 +14,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 NomeUsuario = source.RowKey,
                 CriadorId = source.CriadorId,
                 OrganizacaoId = source.OrganizacaoId,
+                TerapeutaResponsavelId = source.TerapeutaResponsavelId,
                 Nome = source.Nome,
                 Email = source.Email,
                 Telefone = source.Telefone,
@@ -33,6 +33,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 RowKey = source.NomeUsuario,
                 CriadorId = source.CriadorId,
                 OrganizacaoId = source.OrganizacaoId,
+                TerapeutaResponsavelId = source.TerapeutaResponsavelId,
                 Nome = source.Nome,
                 Email = source.Email,
                 Telefone = source.Telefone,

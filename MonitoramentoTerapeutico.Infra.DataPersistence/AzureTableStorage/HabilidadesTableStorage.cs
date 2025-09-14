@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
+﻿using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Interfaces;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
@@ -67,6 +66,64 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                             { "Método", "SalvarListaHabilidadesAvaliadas"}
                       });
                 throw new Exception("Erro ao salvar lista de habilidades avaliadas.", ex);
+            }
+        }
+
+        public async Task<List<string>> BuscarListaCategoriasHabilidadesAsync()
+        {
+            try
+            {
+                var categorias = await _database.BuscarValoresDistintosAsync<HabilidadeEntity>(
+                    typeof(HabilidadeEntity).Name,
+                    "RowKey"
+                );
+
+                if (categorias == null || categorias.Count == 0)
+                {
+                    return [];
+                }
+
+                return categorias;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarCategoriasHabilidadesAsync"}
+                    });
+
+                throw new Exception("Erro ao buscar categorias de habilidades.", ex);
+            }
+        }
+
+        public async Task<bool> DeletarTodasHabilidadesAvaliadasPorPacienteAsync(string pacienteId)
+        {
+            try
+            {
+                var habilidades = await _database.BuscarTodasEntidadesAsync<HabilidadeAvaliadaEntity>(
+                    nameof(HabilidadeAvaliadaEntity),
+                    cp => cp.PacienteId == pacienteId);
+
+                if ( habilidades != null && habilidades.Count > 0 )
+                {
+                    foreach ( var habilidade in habilidades )
+                    {
+                        await _database.DeletarEntidadeAsync(nameof(HabilidadeAvaliadaEntity), habilidade);
+                    }
+                }
+
+                return true;
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                         { "Método", "DeletarTodasHabilidadesAvaliadasPorPacienteAsync" },
+                         { "PacienteId", pacienteId }
+                    });
+                throw new Exception("Erro ao deletar habilidades avaliadas.", ex);
             }
         }
     }

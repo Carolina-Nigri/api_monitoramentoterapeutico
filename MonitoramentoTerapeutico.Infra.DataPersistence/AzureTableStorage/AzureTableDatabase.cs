@@ -85,6 +85,34 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             return entities;
         }
 
+        public async Task<List<string>> BuscarValoresDistintosAsync<TEntity>(
+            string nomeTabela,
+            string propriedade,
+            Expression<Func<TEntity, bool>> filtro = null
+        ) where TEntity : class, ITableEntity
+        {
+            var table = _tableFactory.ObterTabela(nomeTabela);
+            var valores = new HashSet<string>(); 
+
+            AsyncPageable<TEntity> queryResult;
+
+            if ( filtro == null )
+                queryResult = table.QueryAsync<TEntity>(select: new[] { propriedade });
+            else
+                queryResult = table.QueryAsync(filtro, null, new[] { propriedade });
+
+            await foreach ( var item in queryResult )
+            {
+                var valor = typeof(TEntity).GetProperty(propriedade)?.GetValue(item)?.ToString();
+                if ( !string.IsNullOrEmpty(valor) )
+                {
+                    valores.Add(valor);
+                }
+            }
+
+            return valores.ToList();
+        }
+
         public async Task<IReadOnlyList<Response>> InserirEntidadesEmLoteAsync(string nomeTabela, IEnumerable<ITableEntity> entidades)
         {
             var table = _tableFactory.ObterTabela(nomeTabela);

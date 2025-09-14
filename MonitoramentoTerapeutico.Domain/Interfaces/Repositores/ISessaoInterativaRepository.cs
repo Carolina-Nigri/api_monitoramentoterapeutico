@@ -6,5 +6,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
     public interface ISessaoInterativaRepository
     {
         Task SalvarSessaoInterativa(SessaoInterativa sessao);
+        Task<bool> DeletarTodasSessoesInterativasPorPacienteAsync(string pacienteId);
     }
 }

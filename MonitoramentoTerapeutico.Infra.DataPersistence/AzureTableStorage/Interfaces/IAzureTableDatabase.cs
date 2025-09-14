@@ -21,6 +21,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Inter
 
         Task<List<TEntity>> BuscarTodasEntidadesAsync<TEntity>(string nomeTabela, Expression<Func<TEntity, bool>> query = null, IEnumerable<string> select = null) where TEntity : class, ITableEntity;
 
+        Task<List<string>> BuscarValoresDistintosAsync<TEntity>(string nomeTabela, string propriedade, Expression<Func<TEntity, bool>> filtro = null) where TEntity : class, ITableEntity;
+
         Task<IReadOnlyList<Response>> InserirEntidadesEmLoteAsync(string nomeTabela, IEnumerable<ITableEntity> entidades);
     }
 }

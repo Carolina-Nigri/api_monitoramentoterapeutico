@@ -11,6 +11,9 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         [JsonPropertyName("criador_id")]
         public string CriadorId { get; set; }
 
+        [JsonPropertyName("responsavel_id")]
+        public string TerapeutaResponsavelId { get; set; }
+
         [JsonPropertyName("organizacao_id")]
         public string OrganizacaoId { get; set; }
 
@@ -31,8 +34,5 @@ namespace MonitoramentoTerapeutico.Application.DTOs
 
         [JsonPropertyName("data_criacao")]
         public DateTime DataCriacao { get; set; }
-
-        [JsonPropertyName("ativo")]
-        public bool Ativo { get; set; }
     }
 }

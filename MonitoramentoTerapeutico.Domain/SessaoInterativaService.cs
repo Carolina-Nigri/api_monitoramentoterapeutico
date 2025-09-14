@@ -27,5 +27,13 @@ namespace MonitoramentoTerapeutico.Domain
             });
             await _habilidadesRepository.SalvarListaHabilidadesAvaliadas(sessao.Habilidades);
         }
+
+        public async Task<bool> DeletarTodasSessoesInterativasPorPacienteAsync(string pacienteId)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+                return false;
+
+             return await _sessaoRepository.DeletarTodasSessoesInterativasPorPacienteAsync(pacienteId);
+        }
     }
 }
