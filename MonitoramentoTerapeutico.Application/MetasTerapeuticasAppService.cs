@@ -16,14 +16,16 @@ namespace MonitoramentoTerapeutico.Application
         private readonly IMetasTerapeuticasService _metasTerapeuticasService = metasTerapeuticasService;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<bool> CriarMetaTerapeuticaAsync(MetaTerapeutica meta)
+        public async Task<bool> CriarMetaTerapeuticaAsync(MetaTerapeuticaDto metaDto)
         {
+            var meta = _mapper.Map<MetaTerapeutica>(metaDto);
             meta.Id = Guid.NewGuid().ToString();
             return await _metasTerapeuticasService.CriarMetaTerapeuticaAsync(meta);
         }
 
-        public async Task<bool> AtualizarMetaTerapeuticaAsync(MetaTerapeutica meta)
+        public async Task<bool> AtualizarMetaTerapeuticaAsync(MetaTerapeuticaDto metaDto)
         {
+            var meta = _mapper.Map<MetaTerapeutica>(metaDto);
             return await _metasTerapeuticasService.AtualizarMetaTerapeuticaAsync(meta);
         }
 

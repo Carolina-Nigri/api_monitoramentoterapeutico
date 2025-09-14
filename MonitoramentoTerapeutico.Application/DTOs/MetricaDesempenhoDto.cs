@@ -17,11 +17,11 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         [JsonPropertyName("categoria_habilidade")]
         public string CategoriaHabilidade { get; set; }
         
-        [JsonPropertyName("quantidade_acertos")]
-        public int QuantidadeAcertos { get; set; }
+        [JsonPropertyName("acertos")]
+        public int Acertos { get; set; }
         
-        [JsonPropertyName("quantidade_oportunidades")]
-        public int QuantidadeOportunidades { get; set; }
+        [JsonPropertyName("oportunidades")]
+        public int Oportunidades { get; set; }
         
         [JsonPropertyName("data_registro")]
         public DateTime DataRegistro { get; set; }

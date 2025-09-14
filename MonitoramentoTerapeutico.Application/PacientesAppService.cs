@@ -17,13 +17,15 @@ namespace MonitoramentoTerapeutico.Application
         private readonly IPacientesService _pacientesService = pacientesService;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<bool> AtualizarPaciente(Paciente paciente)
+        public async Task<bool> AtualizarPaciente(PacienteDto pacienteDto)
         {
+            var paciente = _mapper.Map<Paciente>(pacienteDto);
             return await _pacientesService.AtualizarPaciente(paciente);
         }
 
-        public async Task<bool> CriarPaciente(Paciente paciente)
+        public async Task<bool> CriarPaciente(PacienteDto pacienteDto)
         {
+            var paciente = _mapper.Map<Paciente>(pacienteDto);
             paciente.Ativo = true;
             paciente.DataCadastro = DateTime.UtcNow;
             paciente.DataNascimento = DateUtils.FormatarDataNascimento(paciente.DataNascimento);
@@ -77,8 +79,9 @@ namespace MonitoramentoTerapeutico.Application
             return _mapper.Map<List<NivelDificuldadeDto>>(niveis);
         }
 
-        public async Task<NivelDificuldadeDto> CriarOuAtualizarNivelDificuldade(NivelDificuldade nivelDificuldade)
+        public async Task<NivelDificuldadeDto> CriarOuAtualizarNivelDificuldade(NivelDificuldadeDto nivelDificuldadeDto)
         {
+            var nivelDificuldade = _mapper.Map<NivelDificuldade>(nivelDificuldadeDto);
             var nivel = await _pacientesService.CriarOuAtualizarNivelDificuldade(nivelDificuldade);
             return _mapper.Map<NivelDificuldadeDto>(nivel);
         }

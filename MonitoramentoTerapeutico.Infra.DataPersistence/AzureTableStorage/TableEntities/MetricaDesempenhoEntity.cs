@@ -12,8 +12,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
         public ETag ETag { get; set; }
         public string JogoId { get; set; }
         public string CategoriaHabilidade { get; set; }
-        public int QuantidadeAcertos { get; set; }
-        public int QuantidadeOportunidades { get; set; }
+        public int Acertos { get; set; }
+        public int Oportunidades { get; set; }
         public DateTime DataRegistro { get; set; }
         public int DuracaoSessao { get; set; }
         public int NivelDificuldade { get; set; }

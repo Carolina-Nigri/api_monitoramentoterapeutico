@@ -17,8 +17,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 PacienteId = entity.RowKey,
                 JogoId = entity.JogoId,
                 CategoriaHabilidade = entity.CategoriaHabilidade,
-                QuantidadeAcertos = entity.QuantidadeAcertos,
-                QuantidadeOportunidades = entity.QuantidadeOportunidades,
+                Acertos = entity.Acertos,
+                Oportunidades = entity.Oportunidades,
                 DataRegistro = entity.DataRegistro,
                 DuracaoSessao = entity.DuracaoSessao,
                 NivelDificuldade = entity.NivelDificuldade
@@ -36,8 +36,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 RowKey = metrica.PacienteId,
                 JogoId = metrica.JogoId,
                 CategoriaHabilidade = metrica.CategoriaHabilidade,
-                QuantidadeAcertos = metrica.QuantidadeAcertos,
-                QuantidadeOportunidades = metrica.QuantidadeOportunidades,
+                Acertos = metrica.Acertos,
+                Oportunidades = metrica.Oportunidades,
                 DataRegistro = metrica.DataRegistro,
                 DuracaoSessao = metrica.DuracaoSessao,
                 NivelDificuldade = metrica.NivelDificuldade

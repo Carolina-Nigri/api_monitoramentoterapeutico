@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
-using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Net.Mime;
 using System.Threading.Tasks;
@@ -18,7 +18,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ClienteApiPolicy)]
         [HttpPost("criar")]
-        public async Task<IActionResult> CriarMetaTerapeutica([FromBody] MetricaDesempenho metrica)
+        public async Task<IActionResult> CriarMetaTerapeutica([FromBody] MetricaDesempenhoDto metrica)
         {
             if (metrica == null)
             {

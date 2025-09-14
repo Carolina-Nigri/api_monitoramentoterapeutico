@@ -126,5 +126,67 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao deletar habilidades avaliadas.", ex);
             }
         }
+
+        public async Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorSessaoAsync(string sessaoId)
+        {
+            try
+            {
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<HabilidadeAvaliadaEntity>(
+                    nameof(HabilidadeAvaliadaEntity),
+                    h => h.PartitionKey == sessaoId
+                );
+
+                if (listaEntities == null || listaEntities.Count == 0)
+                {
+                    return new List<HabilidadeAvaliada>();
+                }
+
+                var habilidadesAvaliadas = new List<HabilidadeAvaliada>();
+                listaEntities.ForEach(h => habilidadesAvaliadas.Add(_habilidadeAvaliadaConverter.Convert(h)));
+                return habilidadesAvaliadas;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarHabilidadesAvaliadasPorSessaoAsync"},
+                        { "SessaoId", sessaoId }
+                    });
+
+                throw new Exception("Erro ao buscar habilidades avaliadas por sessão.", ex);
+            }
+        }
+
+        public async Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorPacienteAsync(string pacienteId)
+        {
+            try
+            {
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<HabilidadeAvaliadaEntity>(
+                    nameof(HabilidadeAvaliadaEntity),
+                    h => h.PacienteId == pacienteId
+                );
+
+                if (listaEntities == null || listaEntities.Count == 0)
+                {
+                    return new List<HabilidadeAvaliada>();
+                }
+
+                var habilidadesAvaliadas = new List<HabilidadeAvaliada>();
+                listaEntities.ForEach(h => habilidadesAvaliadas.Add(_habilidadeAvaliadaConverter.Convert(h)));
+                return habilidadesAvaliadas;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarHabilidadesAvaliadasPorPacienteAsync"},
+                        { "PacienteId", pacienteId }
+                    });
+
+                throw new Exception("Erro ao buscar habilidades avaliadas por paciente.", ex);
+            }
+        }
     }
 }
