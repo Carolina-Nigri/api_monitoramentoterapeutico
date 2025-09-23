@@ -8,14 +8,14 @@ namespace MonitoramentoTerapeutico.Domain
 {
     public class PacientesService(
         IPacientesRepository pacientesRepository,
-        IUsuariosRepository usuariosRepository,
+        IUsuariosService usuariosService,
         IMetasTerapeuticasService metasTerapeuticasService,
         IMetricasDesempenhoService metricasDesempenhoService,
         ISessaoInterativaService sessaoInterativaService,
         IHabilidadesService habilidadesService) : IPacientesService
     {
         private readonly IPacientesRepository _pacientesRepository = pacientesRepository;
-        private readonly IUsuariosRepository _usuariosRepository = usuariosRepository;
+        private readonly IUsuariosService _usuariosService = usuariosService;
         private readonly IMetasTerapeuticasService _metasTerapeuticasService = metasTerapeuticasService;
         private readonly IMetricasDesempenhoService _metricasDesempenhoService = metricasDesempenhoService;
         private readonly ISessaoInterativaService _sessaoInterativaService = sessaoInterativaService;
@@ -80,6 +80,11 @@ namespace MonitoramentoTerapeutico.Domain
             return await _pacientesRepository.ValidarNomeUsuarioAsync(nomeUsuario);
         }
 
+        public async Task<Paciente> BuscarPacientePorNomeUsuario(string nomeUsuario)
+        {
+            return await _pacientesRepository.BuscarPacientePorNomeUsuario(nomeUsuario);
+        }
+
         public async Task<List<Usuario>> ObterCuidadoresPorIdPaciente(string pacienteId)
         {
             var idsCuidadores = await _pacientesRepository.ObterIdsCuidadoresPorIdPaciente(pacienteId);
@@ -88,7 +93,7 @@ namespace MonitoramentoTerapeutico.Domain
                 return null;
             }
             
-            return await _usuariosRepository.BuscarUsuariosPorListaDeIds(idsCuidadores);
+            return await _usuariosService.BuscarUsuariosPorListaDeIds(idsCuidadores);
         }
 
         public async Task<bool> AdicionarCuidadorAPaciente(string cuidadorId, string pacienteId)

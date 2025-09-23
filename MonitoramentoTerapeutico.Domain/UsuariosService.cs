@@ -64,6 +64,11 @@ namespace MonitoramentoTerapeutico.Domain
             return await _usuariosRepository.BuscarMembrosOrganizacaoPorTipoUsuario(idOrganizacao, tipoUsuario);
         }
 
+        public async Task<List<Usuario>> BuscarUsuariosPorListaDeIds(List<string> usuarioIds)
+        {
+            return await _usuariosRepository.BuscarUsuariosPorListaDeIds(usuarioIds);
+        }
+
         public async Task<bool> ValidarNomeUsuarioAsync(string nomeUsuario)
         {
             return await _usuariosRepository.ValidarNomeUsuarioAsync(nomeUsuario);

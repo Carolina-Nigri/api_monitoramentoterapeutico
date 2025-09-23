@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using Microsoft.IdentityModel.Tokens;
-using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
@@ -21,7 +20,16 @@ namespace MonitoramentoTerapeutico.Application
     {
         private readonly IAuthService _authService = authService;
         private readonly IApplicationSettings _config = config;
-        private readonly IMapper _mapper = mapper;
+
+        public async Task<bool> AutenticarPaciente(string nomeUsuario, string senha)
+        {
+            var paciente = await _authService.AutenticarPaciente(nomeUsuario, HashUtils.GerarHashSha256(senha));
+
+            if (paciente == null)
+                return false;
+
+            return true;
+        }
 
         public async Task<OAuthTokenResponse> AutenticarUsuario(string nomeUsuario, string senha)
         {
@@ -66,6 +74,16 @@ namespace MonitoramentoTerapeutico.Application
                 AccessToken = token,
                 ExpiresIn = 1800 // 30 minutos
             };
+        }
+
+        public async Task<bool> AlterarSenhaUsuario(string nomeUsuario, string senhaAtual, string novaSenha)
+        {
+            return await _authService.AlterarSenhaUsuario(nomeUsuario, HashUtils.GerarHashSha256(senhaAtual), HashUtils.GerarHashSha256(novaSenha));
+        }
+
+        public async Task<bool> AlterarSenhaPaciente(string nomeUsuario, string senhaAtual, string novaSenha)
+        {
+            return await _authService.AlterarSenhaPaciente(nomeUsuario, HashUtils.GerarHashSha256(senhaAtual), HashUtils.GerarHashSha256(novaSenha));
         }
 
         private string CriarTokenPorClaims(Claim[] claims)
