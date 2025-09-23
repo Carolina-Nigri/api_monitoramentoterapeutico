@@ -52,5 +52,21 @@ namespace MonitoramentoTerapeutico.Domain
 
             return sessoes;
         }
+
+        public async Task<List<SessaoInterativa>> BuscarSessoesInterativasPorUsuarioAsync(string usuarioId, DateTime? dataInicio = null, DateTime? dataFim = null)
+        {
+            if (string.IsNullOrWhiteSpace(usuarioId))
+                return new List<SessaoInterativa>();
+
+            var sessoes = await _sessaoRepository.BuscarSessoesInterativasPorUsuarioAsync(usuarioId, dataInicio, dataFim);
+            
+            foreach (var sessao in sessoes)
+            {
+                var habilidades = await _habilidadesSevice.BuscarHabilidadesAvaliadasPorSessaoAsync(sessao.Id);
+                sessao.Habilidades = habilidades ?? new List<HabilidadeAvaliada>();
+            }
+
+            return sessoes;
+        }
     }
 }

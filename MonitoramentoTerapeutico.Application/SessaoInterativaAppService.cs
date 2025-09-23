@@ -28,5 +28,12 @@ namespace MonitoramentoTerapeutico.Application
             
             return sessoes.Select(sessao => _mapper.Map<SessaoInterativaDto>(sessao)).ToList();
          }
+
+         public async Task<List<SessaoInterativaDto>> BuscarSessoesInterativasPorUsuario(string usuarioId, DateTime? dataInicio = null, DateTime? dataFim = null)
+         {
+            var sessoes = await _sessaoInterativaService.BuscarSessoesInterativasPorUsuarioAsync(usuarioId, dataInicio, dataFim);
+            
+            return sessoes.Select(sessao => _mapper.Map<SessaoInterativaDto>(sessao)).ToList();
+         }
     }
 }

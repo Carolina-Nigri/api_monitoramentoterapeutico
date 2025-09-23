@@ -10,5 +10,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
         Task SalvarSessaoInterativa(SessaoInterativa sessao);
         Task<bool> DeletarTodasSessoesInterativasPorPacienteAsync(string pacienteId);
         Task<List<SessaoInterativa>> BuscarSessoesInterativasPorPacienteAsync(string pacienteId, DateTime? dataInicio = null, DateTime? dataFim = null);
+        Task<List<SessaoInterativa>> BuscarSessoesInterativasPorUsuarioAsync(string usuarioId, DateTime? dataInicio = null, DateTime? dataFim = null);
     }
 }

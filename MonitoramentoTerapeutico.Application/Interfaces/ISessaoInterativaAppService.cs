@@ -9,5 +9,6 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
     {
         Task SalvarSessaoInterativa(SessaoInterativaDto sessao);
         Task<List<SessaoInterativaDto>> BuscarSessoesInterativasPorPaciente(string pacienteId, DateTime? dataInicio = null, DateTime? dataFim = null);
+        Task<List<SessaoInterativaDto>> BuscarSessoesInterativasPorUsuario(string usuarioId, DateTime? dataInicio = null, DateTime? dataFim = null);
     }
 }
