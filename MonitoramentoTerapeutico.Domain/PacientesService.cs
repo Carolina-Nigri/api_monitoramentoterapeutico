@@ -8,14 +8,14 @@ namespace MonitoramentoTerapeutico.Domain
 {
     public class PacientesService(
         IPacientesRepository pacientesRepository,
-        IUsuariosService usuariosService,
+        IUsuariosRepository usuariosRepository,
         IMetasTerapeuticasService metasTerapeuticasService,
         IMetricasDesempenhoService metricasDesempenhoService,
         ISessaoInterativaService sessaoInterativaService,
         IHabilidadesService habilidadesService) : IPacientesService
     {
         private readonly IPacientesRepository _pacientesRepository = pacientesRepository;
-        private readonly IUsuariosService _usuariosService = usuariosService;
+        private readonly IUsuariosRepository _usuariosRepository = usuariosRepository;
         private readonly IMetasTerapeuticasService _metasTerapeuticasService = metasTerapeuticasService;
         private readonly IMetricasDesempenhoService _metricasDesempenhoService = metricasDesempenhoService;
         private readonly ISessaoInterativaService _sessaoInterativaService = sessaoInterativaService;
@@ -93,7 +93,7 @@ namespace MonitoramentoTerapeutico.Domain
                 return null;
             }
             
-            return await _usuariosService.BuscarUsuariosPorListaDeIds(idsCuidadores);
+            return await _usuariosRepository.BuscarUsuariosPorListaDeIds(idsCuidadores);
         }
 
         public async Task<bool> AdicionarCuidadorAPaciente(string cuidadorId, string pacienteId)
