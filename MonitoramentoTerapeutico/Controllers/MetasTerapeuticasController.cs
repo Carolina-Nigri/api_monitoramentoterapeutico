@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
-using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Net.Mime;
 using System.Threading.Tasks;
@@ -18,7 +18,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpPost("criar")]
-        public async Task<IActionResult> CriarMetaTerapeutica([FromBody] MetaTerapeutica meta)
+        public async Task<IActionResult> CriarMetaTerapeutica([FromBody] MetaTerapeuticaDto meta)
         {
             if (meta == null)
             {
@@ -45,7 +45,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpPut("atualizar")]
-        public async Task<IActionResult> AtualizarMetaTerapeutica([FromBody] MetaTerapeutica meta)
+        public async Task<IActionResult> AtualizarMetaTerapeutica([FromBody] MetaTerapeuticaDto meta)
         {
             if (meta == null)
             {

@@ -17,8 +17,9 @@ namespace MonitoramentoTerapeutico.Application
         private readonly IUsuariosService _usuariosService = usuariosService;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<UsuarioDto> CriarUsuarioAsync(Usuario usuario, string idPaciente)
+        public async Task<UsuarioDto> CriarUsuarioAsync(UsuarioDto usuarioDto, string idPaciente)
         {
+            var usuario = _mapper.Map<Usuario>(usuarioDto);
             var senha = $"{usuario.NomeUsuario}@123";
             usuario.Senha = HashUtils.GerarHashSha256(senha);
             usuario.DataCriacao = DateTime.UtcNow;
@@ -34,8 +35,9 @@ namespace MonitoramentoTerapeutico.Application
             return null;
         }
 
-        public async Task<UsuarioDto> AtualizarUsuarioAsync(Usuario usuario)
+        public async Task<UsuarioDto> AtualizarUsuarioAsync(UsuarioDto usuarioDto)
         {
+            var usuario = _mapper.Map<Usuario>(usuarioDto);
             var usuarioAtualizado = await _usuariosService.AtualizarUsuarioAsync(usuario);
             
             if (usuarioAtualizado != null)

@@ -10,5 +10,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
         Task SalvarListaHabilidadesAvaliadas(List<HabilidadeAvaliada> listaHabilidades);
         Task<List<string>> BuscarListaCategoriasHabilidadesAsync();
         Task<bool> DeletarTodasHabilidadesAvaliadasPorPacienteAsync(string pacienteId);
+        Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorPacienteAsync(string pacienteId);
+        Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorSessaoAsync(string sessaoId);
     }
 }

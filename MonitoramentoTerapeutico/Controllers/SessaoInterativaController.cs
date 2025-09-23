@@ -1,9 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
-using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+using System;
+using System.Collections.Generic;
 using System.Net.Mime;
 using System.Threading.Tasks;
+using static MonitoramentoTerapeutico.Shared.AppConstants;
 
 namespace MonitoramentoTerapeutico.Controllers
 {
@@ -17,10 +21,21 @@ namespace MonitoramentoTerapeutico.Controllers
         private readonly IApplicationLogger _logger = logger;
         private readonly ISessaoInterativaAppService _sessaoAppService = sessaoAppService;
 
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
         [HttpPost("salvar")]
-        public async Task SalvarSessaoInterativa([FromBody] SessaoInterativa sessao)
+        public async Task SalvarSessaoInterativa([FromBody] SessaoInterativaDto sessao)
         {
             await _sessaoAppService.SalvarSessaoInterativa(sessao);
+        }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpGet("listar")]
+        public async Task<List<SessaoInterativaDto>> ListarSessoesInterativasPorPaciente(
+            [FromQuery] string pacienteId,
+            [FromQuery] DateTime? dataInicio = null,
+            [FromQuery] DateTime? dataFim = null)
+        {
+            return await _sessaoAppService.BuscarSessoesInterativasPorPaciente(pacienteId, dataInicio, dataFim);
         }
     }
 }

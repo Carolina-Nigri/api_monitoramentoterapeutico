@@ -214,6 +214,33 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             }
         }
 
+        public async Task<Paciente> BuscarPacientePorNomeUsuario(string nomeUsuario)
+        {
+            try
+            {
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<PacienteEntity>(
+                    nameof(PacienteEntity),
+                    pac => pac.NomeUsuario == nomeUsuario && pac.Ativo == true);
+
+                if ( listaEntities == null || listaEntities.Count == 0 )
+                {
+                    return null;
+                }
+
+                return _pacienteConverter.Convert(listaEntities[0]);
+            }
+            catch ( Exception ex )
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarPacientePorNomeUsuario" },
+                        { "NomeUsuario", nomeUsuario }
+                    });
+                throw new Exception("Erro ao buscar paciente por nome de usuário.", ex);
+            }
+        }
+
         public async Task<List<string>> ObterIdsCuidadoresPorIdPaciente(string pacienteId)
         {
             try

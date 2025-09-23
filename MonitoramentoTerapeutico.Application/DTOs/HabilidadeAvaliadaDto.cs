@@ -1,0 +1,29 @@
+using System;
+using System.Text.Json.Serialization;
+
+namespace MonitoramentoTerapeutico.Application.DTOs
+{
+    public class HabilidadeAvaliadaDto
+    {
+        [JsonPropertyName("sessao_id")]
+        public string SessaoId { get; set; }
+        
+        [JsonPropertyName("habilidade_id")]
+        public string HabilidadeId { get; set; }
+        
+        [JsonPropertyName("paciente_id")]
+        public string PacienteId { get; set; }
+        
+        [JsonPropertyName("categoria_habilidade")]
+        public string CategoriaHabilidade { get; set; }
+        
+        [JsonPropertyName("oportunidades")]
+        public int Oportunidades { get; set; }
+        
+        [JsonPropertyName("acertos")]
+        public int Acertos { get; set; }
+        
+        [JsonPropertyName("data_hora")]
+        public DateTime DataHora { get; set; }
+    }
+}

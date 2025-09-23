@@ -80,6 +80,11 @@ namespace MonitoramentoTerapeutico.Domain
             return await _pacientesRepository.ValidarNomeUsuarioAsync(nomeUsuario);
         }
 
+        public async Task<Paciente> BuscarPacientePorNomeUsuario(string nomeUsuario)
+        {
+            return await _pacientesRepository.BuscarPacientePorNomeUsuario(nomeUsuario);
+        }
+
         public async Task<List<Usuario>> ObterCuidadoresPorIdPaciente(string pacienteId)
         {
             var idsCuidadores = await _pacientesRepository.ObterIdsCuidadoresPorIdPaciente(pacienteId);

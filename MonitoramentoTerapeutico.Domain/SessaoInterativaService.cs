@@ -2,16 +2,17 @@
 using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Domain
 {
     public class SessaoInterativaService(
         ISessaoInterativaRepository sessaoRepository,
-        IHabilidadesRepository habilidadesRepository) : ISessaoInterativaService
+        IHabilidadesService habilidadesService) : ISessaoInterativaService
     {
         private readonly ISessaoInterativaRepository _sessaoRepository = sessaoRepository;
-        private readonly IHabilidadesRepository _habilidadesRepository = habilidadesRepository;
+        private readonly IHabilidadesService _habilidadesSevice = habilidadesService;
 
         public async Task SalvarSessaoInterativa(SessaoInterativa sessao)
         {
@@ -25,7 +26,7 @@ namespace MonitoramentoTerapeutico.Domain
                 habilidade.PacienteId = sessao.PacienteId;
                 habilidade.DataHora = sessao.DataHora;
             });
-            await _habilidadesRepository.SalvarListaHabilidadesAvaliadas(sessao.Habilidades);
+            await _habilidadesSevice.SalvarListaHabilidadesAvaliadas(sessao.Habilidades);
         }
 
         public async Task<bool> DeletarTodasSessoesInterativasPorPacienteAsync(string pacienteId)
@@ -34,6 +35,22 @@ namespace MonitoramentoTerapeutico.Domain
                 return false;
 
              return await _sessaoRepository.DeletarTodasSessoesInterativasPorPacienteAsync(pacienteId);
+        }
+
+        public async Task<List<SessaoInterativa>> BuscarSessoesInterativasPorPacienteAsync(string pacienteId, DateTime? dataInicio = null, DateTime? dataFim = null)
+        {
+            if (string.IsNullOrWhiteSpace(pacienteId))
+                return new List<SessaoInterativa>();
+
+            var sessoes = await _sessaoRepository.BuscarSessoesInterativasPorPacienteAsync(pacienteId, dataInicio, dataFim);
+            
+            foreach (var sessao in sessoes)
+            {
+                var habilidades = await _habilidadesSevice.BuscarHabilidadesAvaliadasPorSessaoAsync(sessao.Id);
+                sessao.Habilidades = habilidades ?? new List<HabilidadeAvaliada>();
+            }
+
+            return sessoes;
         }
     }
 }

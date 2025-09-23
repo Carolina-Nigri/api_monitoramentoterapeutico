@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
 using System.Net.Mime;
@@ -20,7 +21,7 @@ namespace MonitoramentoTerapeutico.Controllers
         [HttpPost("criar/{tipo}")]
         public async Task<IActionResult> CriarUsuarioPorTipo(
             [FromRoute] string tipo,
-            [FromBody] Usuario usuario,
+            [FromBody] UsuarioDto usuario,
             [FromQuery] string idPaciente = null)
         {
             tipo = tipo.ToUpper();
@@ -79,7 +80,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpPut("atualizar")]
-        public async Task<IActionResult> AtualizarUsuario([FromBody] Usuario usuario)
+        public async Task<IActionResult> AtualizarUsuario([FromBody] UsuarioDto usuario)
         {
             if (string.IsNullOrWhiteSpace(usuario.Id))
             {

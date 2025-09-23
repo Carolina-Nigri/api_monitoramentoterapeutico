@@ -6,5 +6,6 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
     public interface IOrganizacaoClienteService
     {
         Task<bool> AdicionarOrganizacaoClienteAsync(OrganizacaoCliente organizacaoCliente);
+        Task<OrganizacaoCliente> BuscarOrganizacaoPorClientId(string clientId);
     }
 }

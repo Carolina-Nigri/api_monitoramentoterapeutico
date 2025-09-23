@@ -25,10 +25,10 @@ namespace MonitoramentoTerapeutico.Domain
                 string.IsNullOrWhiteSpace(metrica.CategoriaHabilidade)))
                 return false;
 
-            if (metrica.QuantidadeAcertos < 0 || metrica.QuantidadeOportunidades <= 0)
+            if (metrica.Acertos < 0 || metrica.Oportunidades <= 0)
                 return false;
 
-            if (metrica.QuantidadeAcertos > metrica.QuantidadeOportunidades)
+            if (metrica.Acertos > metrica.Oportunidades)
                 return false;
 
             if (metrica.DuracaoSessao < 0)

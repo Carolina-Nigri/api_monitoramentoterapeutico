@@ -4,7 +4,7 @@ namespace MonitoramentoTerapeutico.Application.DTOs
 {
     public class NivelDificuldadeDto
     {
-        [JsonPropertyName("pacienteId")]
+        [JsonPropertyName("paciente_id")]
         public string PacienteId { get; set; }
 
         [JsonPropertyName("categoria")]

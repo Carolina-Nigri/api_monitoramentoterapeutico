@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
-using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Net.Mime;
@@ -20,7 +19,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpPost("criar")]
-        public async Task<IActionResult> CriarPaciente([FromBody] Paciente paciente)
+        public async Task<IActionResult> CriarPaciente([FromBody] PacienteDto paciente)
         {
             var resultado = await _pacientesAppService.CriarPaciente(paciente);
             if ( resultado )
@@ -40,7 +39,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpPut("atualizar")]
-        public async Task<IActionResult> AtualizarPaciente([FromBody] Paciente paciente)
+        public async Task<IActionResult> AtualizarPaciente([FromBody] PacienteDto paciente)
         {
             if (string.IsNullOrWhiteSpace(paciente.Id))
             {
@@ -184,7 +183,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpPost("niveis")]
-        public async Task<IActionResult> CriarOuAtualizarNivelDificuldade([FromBody] NivelDificuldade nivelDificuldade)
+        public async Task<IActionResult> CriarOuAtualizarNivelDificuldade([FromBody] NivelDificuldadeDto nivelDificuldade)
         {
             if (string.IsNullOrWhiteSpace(nivelDificuldade.PacienteId))
             {

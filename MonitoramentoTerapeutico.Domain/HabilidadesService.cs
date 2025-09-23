@@ -27,5 +27,20 @@ namespace MonitoramentoTerapeutico.Domain
 
              return await _habilidadesRepository.DeletarTodasHabilidadesAvaliadasPorPacienteAsync(pacienteId);
         }
+
+        public async Task SalvarListaHabilidadesAvaliadas(List<HabilidadeAvaliada> listaHabilidades)
+        {
+            await _habilidadesRepository.SalvarListaHabilidadesAvaliadas(listaHabilidades);
+        }
+
+        public async Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorPacienteAsync(string pacienteId)
+        {
+            return await _habilidadesRepository.BuscarHabilidadesAvaliadasPorPacienteAsync(pacienteId);
+        }
+
+        public async Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorSessaoAsync(string sessaoId)
+        {
+            return await _habilidadesRepository.BuscarHabilidadesAvaliadasPorSessaoAsync(sessaoId);
+        }
     }
 }

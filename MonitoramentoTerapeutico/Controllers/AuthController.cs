@@ -26,7 +26,92 @@ namespace MonitoramentoTerapeutico.Controllers
             {
                 { "username", username ?? "N/A" }
             });
-            return Ok();
+
+            var response = await _authAppService.AutenticarPaciente(username, password);
+
+            if (!response)
+            {
+                _logger.RegistrarEvento("LoginPacienteFailed", new System.Collections.Generic.Dictionary<string, string>
+                {
+                    { "username", username ?? "N/A" }
+                });
+                return Unauthorized(new { error = "invalid_patient" });
+            }
+
+            _logger.RegistrarEvento("LoginPacienteSuccess", new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "username", username ?? "N/A" }
+            });
+
+            return Ok(new { message = "patient_authenticated", valid = true });
+        }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpPost("alterar-senha-usuario")]
+        [Consumes("application/x-www-form-urlencoded")]
+        public async Task<IActionResult> AlterarSenhaUsuario([FromForm] string username, [FromForm] string currentPassword, [FromForm] string newPassword)
+        {
+            _logger.RegistrarEvento("AlterarSenhaUsuarioRequest", new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "username", username ?? "N/A" }
+            });
+
+            if ( string.IsNullOrEmpty(username) || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) )
+            {
+                return BadRequest(new { error = "missing_parameters" });
+            }
+
+            var response = await _authAppService.AlterarSenhaUsuario(username, currentPassword, newPassword);
+
+            if ( !response )
+            {
+                _logger.RegistrarEvento("AlterarSenhaUsuarioFailed", new System.Collections.Generic.Dictionary<string, string>
+                {
+                    { "username", username ?? "N/A" }
+                });
+                return Unauthorized(new { error = "invalid_credentials_or_user_not_found" });
+            }
+
+            _logger.RegistrarEvento("AlterarSenhaUsuarioSuccess", new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "username", username ?? "N/A" }
+            });
+
+            return Ok(new { message = "password_changed_successfully" });
+        }
+
+        [Authorize(Policy = Policies.ClienteApiPolicy)]
+        [HttpPost("alterar-senha-paciente")]
+        [Consumes("application/x-www-form-urlencoded")]
+        public async Task<IActionResult> AlterarSenhaPaciente([FromForm] string username, [FromForm] string currentPassword, [FromForm] string newPassword)
+        {
+            _logger.RegistrarEvento("AlterarSenhaPacienteRequest", new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "username", username ?? "N/A" }
+            });
+
+            if ( string.IsNullOrEmpty(username) || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) )
+            {
+                return BadRequest(new { error = "missing_parameters" });
+            }
+
+            var response = await _authAppService.AlterarSenhaPaciente(username, currentPassword, newPassword);
+
+            if ( !response )
+            {
+                _logger.RegistrarEvento("AlterarSenhaPacienteFailed", new System.Collections.Generic.Dictionary<string, string>
+                {
+                    { "username", username ?? "N/A" }
+                });
+                return Unauthorized(new { error = "invalid_credentials_or_patient_not_found" });
+            }
+
+            _logger.RegistrarEvento("AlterarSenhaPacienteSuccess", new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "username", username ?? "N/A" }
+            });
+
+            return Ok(new { message = "password_changed_successfully" });
         }
 
         [HttpPost("token")]

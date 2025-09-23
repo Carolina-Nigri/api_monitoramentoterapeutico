@@ -5,6 +5,7 @@ using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEnti
 using MonitoramentoTerapeutico.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
@@ -64,6 +65,48 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                         { "PacienteId", pacienteId }
                     });
                 throw new Exception("Erro ao deletar sessões interativas.", ex);
+            }
+        }
+
+        public async Task<List<SessaoInterativa>> BuscarSessoesInterativasPorPacienteAsync(string pacienteId, DateTime? dataInicio = null, DateTime? dataFim = null)
+        {
+            try
+            {
+                var sessoes = await _database.BuscarTodasEntidadesAsync<SessaoInterativaEntity>(
+                    nameof(SessaoInterativaEntity), 
+                    s => s.RowKey == pacienteId);
+
+                if ( sessoes == null || sessoes.Count == 0 )
+                {
+                    return new List<SessaoInterativa>();
+                }
+
+                if ( dataInicio != null )
+                {
+                    sessoes = sessoes.Where(s => s.DataHora >= dataInicio).ToList();
+                }
+
+                if ( dataFim != null )
+                {
+                    sessoes = sessoes.Where(s => s.DataHora <= dataFim).ToList();
+                }
+
+                var sessoesInterativas = new List<SessaoInterativa>();
+                sessoes.ForEach(s => sessoesInterativas.Add(_sessaoInterativaConverter.Convert(s)));
+
+                return sessoesInterativas;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarSessoesInterativasPorPacienteAsync" },
+                        { "PacienteId", pacienteId },
+                        { "DataInicio", dataInicio?.ToString() ?? "null" },
+                        { "DataFim", dataFim?.ToString() ?? "null" }
+                    });
+                throw new Exception("Erro ao buscar sessões interativas por paciente.", ex);
             }
         }
     }
