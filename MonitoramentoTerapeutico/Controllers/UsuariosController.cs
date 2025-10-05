@@ -78,7 +78,7 @@ namespace MonitoramentoTerapeutico.Controllers
         }
 
 
-        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
         [HttpPut("atualizar")]
         public async Task<IActionResult> AtualizarUsuario([FromBody] UsuarioDto usuario)
         {
