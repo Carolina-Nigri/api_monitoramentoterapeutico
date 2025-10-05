@@ -28,13 +28,13 @@ namespace MonitoramentoTerapeutico.Controllers
             try
             {
                 var resultado = await _metricasDesempenhoAppService.CriarMetricaDesempenho(metrica);
-                if (resultado)
+                if (string.IsNullOrEmpty(resultado))
                 {
                     return Ok(metrica);
                 }
                 else
                 {
-                    return BadRequest("Não foi possível criar a métrica de desempenho.");
+                    return BadRequest(resultado);
                 }
             }
             catch (Exception ex)

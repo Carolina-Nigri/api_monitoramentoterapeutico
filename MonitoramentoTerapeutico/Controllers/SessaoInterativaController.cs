@@ -37,5 +37,15 @@ namespace MonitoramentoTerapeutico.Controllers
         {
             return await _sessaoAppService.BuscarSessoesInterativasPorPaciente(pacienteId, dataInicio, dataFim);
         }
+
+        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [HttpGet("listar-por-usuario")]
+        public async Task<List<SessaoInterativaDto>> ListarSessoesInterativasPorUsuario(
+            [FromQuery] string usuarioId,
+            [FromQuery] DateTime? dataInicio = null,
+            [FromQuery] DateTime? dataFim = null)
+        {
+            return await _sessaoAppService.BuscarSessoesInterativasPorUsuario(usuarioId, dataInicio, dataFim);
+        }
     }
 }

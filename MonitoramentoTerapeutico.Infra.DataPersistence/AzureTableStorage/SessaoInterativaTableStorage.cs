@@ -109,5 +109,47 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao buscar sessões interativas por paciente.", ex);
             }
         }
+
+        public async Task<List<SessaoInterativa>> BuscarSessoesInterativasPorUsuarioAsync(string usuarioId, DateTime? dataInicio = null, DateTime? dataFim = null)
+        {
+            try
+            {
+                var sessoes = await _database.BuscarTodasEntidadesAsync<SessaoInterativaEntity>(
+                    nameof(SessaoInterativaEntity), 
+                    s => s.UsuarioId == usuarioId);
+
+                if ( sessoes == null || sessoes.Count == 0 )
+                {
+                    return new List<SessaoInterativa>();
+                }
+
+                if ( dataInicio != null )
+                {
+                    sessoes = sessoes.Where(s => s.DataHora >= dataInicio).ToList();
+                }
+
+                if ( dataFim != null )
+                {
+                    sessoes = sessoes.Where(s => s.DataHora <= dataFim).ToList();
+                }
+
+                var sessoesInterativas = new List<SessaoInterativa>();
+                sessoes.ForEach(s => sessoesInterativas.Add(_sessaoInterativaConverter.Convert(s)));
+
+                return sessoesInterativas;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarSessoesInterativasPorUsuarioAsync" },
+                        { "UsuarioId", usuarioId },
+                        { "DataInicio", dataInicio?.ToString() ?? "null" },
+                        { "DataFim", dataFim?.ToString() ?? "null" }
+                    });
+                throw new Exception("Erro ao buscar sessoes interativas por usuario.", ex);
+            }
+        }
     }
 }

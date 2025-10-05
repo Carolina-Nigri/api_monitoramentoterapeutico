@@ -35,7 +35,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 {
                     { "username", username ?? "N/A" }
                 });
-                return Unauthorized(new { error = "invalid_patient" });
+                return Unauthorized("invalid_patient");
             }
 
             _logger.RegistrarEvento("LoginPacienteSuccess", new System.Collections.Generic.Dictionary<string, string>
@@ -43,7 +43,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 { "username", username ?? "N/A" }
             });
 
-            return Ok(new { message = "patient_authenticated", valid = true });
+            return Ok("patient_authenticated");
         }
 
         [Authorize(Policy = Policies.UsuarioSitePolicy)]
@@ -58,7 +58,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
             if ( string.IsNullOrEmpty(username) || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) )
             {
-                return BadRequest(new { error = "missing_parameters" });
+                return BadRequest("missing_parameters");
             }
 
             var response = await _authAppService.AlterarSenhaUsuario(username, currentPassword, newPassword);
@@ -69,7 +69,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 {
                     { "username", username ?? "N/A" }
                 });
-                return Unauthorized(new { error = "invalid_credentials_or_user_not_found" });
+                return Unauthorized("invalid_credentials_or_user_not_found");
             }
 
             _logger.RegistrarEvento("AlterarSenhaUsuarioSuccess", new System.Collections.Generic.Dictionary<string, string>
@@ -77,7 +77,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 { "username", username ?? "N/A" }
             });
 
-            return Ok(new { message = "password_changed_successfully" });
+            return Ok("password_changed_successfully");
         }
 
         [Authorize(Policy = Policies.ClienteApiPolicy)]
@@ -92,7 +92,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
             if ( string.IsNullOrEmpty(username) || string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword) )
             {
-                return BadRequest(new { error = "missing_parameters" });
+                return BadRequest("missing_parameters");
             }
 
             var response = await _authAppService.AlterarSenhaPaciente(username, currentPassword, newPassword);
@@ -103,7 +103,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 {
                     { "username", username ?? "N/A" }
                 });
-                return Unauthorized(new { error = "invalid_credentials_or_patient_not_found" });
+                return Unauthorized("invalid_credentials_or_patient_not_found");
             }
 
             _logger.RegistrarEvento("AlterarSenhaPacienteSuccess", new System.Collections.Generic.Dictionary<string, string>
@@ -111,7 +111,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 { "username", username ?? "N/A" }
             });
 
-            return Ok(new { message = "password_changed_successfully" });
+            return Ok("password_changed_successfully");
         }
 
         [HttpPost("token")]
@@ -135,7 +135,7 @@ namespace MonitoramentoTerapeutico.Controllers
             }
             else
             {
-                return BadRequest(new { error = "unsupported_grant_type" });
+                return BadRequest("unsupported_grant_type");
             }
         }
 
@@ -144,7 +144,7 @@ namespace MonitoramentoTerapeutico.Controllers
             var response = await _authAppService.ObterTokenCliente(form.ClientId, form.ClientSecret);
 
             if ( response == null )
-                return Unauthorized(new { error = "invalid_client" });
+                return Unauthorized("invalid_client");
 
             return Ok(response);
         }
@@ -154,7 +154,7 @@ namespace MonitoramentoTerapeutico.Controllers
             var response = await _authAppService.AutenticarUsuario(form.Username, form.Password);
 
             if ( response == null )
-                return Unauthorized(new { error = "invalid_user" });
+                return Unauthorized("invalid_user");
 
             return Ok(response);
         }

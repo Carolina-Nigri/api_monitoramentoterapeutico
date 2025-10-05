@@ -161,7 +161,7 @@ namespace MonitoramentoTerapeutico.Controllers
             }
         }
 
-        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        [Authorize]
         [HttpGet("niveis")]
         public async Task<IActionResult> ObterNiveisDificuldadePorPaciente([FromQuery] string pacienteId)
         {

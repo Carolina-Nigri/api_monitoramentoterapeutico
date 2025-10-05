@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Domain.Models;
+using MonitoramentoTerapeutico.Shared.Utilities;
 
 namespace MonitoramentoTerapeutico.Application
 {
@@ -9,7 +10,10 @@ namespace MonitoramentoTerapeutico.Application
         public ApplicationProfile()
         {
             CreateMap<UsuarioDto, Usuario>(MemberList.Destination).ReverseMap();
-            CreateMap<PacienteDto, Paciente>(MemberList.Destination).ReverseMap();
+            CreateMap<PacienteDto, Paciente>(MemberList.Destination)
+                .ForMember(dest => dest.DataNascimento, opt =>
+                    opt.MapFrom(src => DateUtils.FormatarDataNascimento(src.DataNascimento)))
+                .ReverseMap();
             CreateMap<NivelDificuldadeDto, NivelDificuldade>(MemberList.Destination).ReverseMap();
             CreateMap<MetaTerapeuticaDto, MetaTerapeutica>(MemberList.Destination).ReverseMap();
             CreateMap<MetricaDesempenhoDto, MetricaDesempenho>(MemberList.Destination).ReverseMap();
