@@ -6,7 +6,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
 {
     public interface IMetricasDesempenhoService
     {
-        Task<bool> CriarMetricaDesempenho(MetricaDesempenho metrica);
+        Task<string> CriarMetricaDesempenho(MetricaDesempenho metrica);
         Task<List<MetricaDesempenho>> ListarMetricasDesempenhoPorPaciente(string pacienteId);
         Task<bool> DeletarTodasMetricasPorPaciente(string pacienteId);
     }

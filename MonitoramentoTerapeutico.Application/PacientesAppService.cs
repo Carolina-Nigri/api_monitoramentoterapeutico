@@ -20,6 +20,7 @@ namespace MonitoramentoTerapeutico.Application
         public async Task<bool> AtualizarPaciente(PacienteDto pacienteDto)
         {
             var paciente = _mapper.Map<Paciente>(pacienteDto);
+            paciente.DataNascimento = DateUtils.FormatarDataNascimento(paciente.DataNascimento);
             return await _pacientesService.AtualizarPaciente(paciente);
         }
 

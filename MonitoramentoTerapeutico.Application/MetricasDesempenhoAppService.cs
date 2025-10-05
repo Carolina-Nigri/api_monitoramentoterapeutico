@@ -13,7 +13,7 @@ namespace MonitoramentoTerapeutico.Application
         private readonly IMetricasDesempenhoService _service = service;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<bool> CriarMetricaDesempenho(MetricaDesempenhoDto metricaDto)
+        public async Task<string> CriarMetricaDesempenho(MetricaDesempenhoDto metricaDto)
         {
             var metrica = _mapper.Map<MetricaDesempenho>(metricaDto);
             metrica.Id = System.Guid.NewGuid().ToString();
