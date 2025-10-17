@@ -37,7 +37,7 @@ namespace MonitoramentoTerapeutico.Application
 
             var retorno = await _organizacaoClienteService.AdicionarOrganizacaoClienteAsync(organizacao);
 
-            if ( !retorno ) return null;
+            if(!retorno) return null;
 
             return new OrganizacaoCliente
             {
@@ -49,7 +49,6 @@ namespace MonitoramentoTerapeutico.Application
                 Ativo = true,
                 DataCriacao = organizacao.DataCriacao
             };
-        }
 
         public async Task<OrganizacaoClienteDto> ObterOrganizacaoClientePorIdAsync(string id)
         {

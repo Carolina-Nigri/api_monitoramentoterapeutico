@@ -1,9 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Shared.Interfaces;
-using System.Collections.Generic;
 using System.Net.Mime;
 using System.Threading.Tasks;
 
@@ -20,7 +18,7 @@ namespace MonitoramentoTerapeutico.Controllers
         private readonly IApplicationLogger _logger = logger;
 
         [HttpPost("criar")]
-        public async Task<IActionResult> CriarOrganizacao([FromBody] OrganizacaoClienteDto request)
+        public async Task<IActionResult> CriarOrganizacao([FromBody] OrganizacaoCliente request)
         {
             var resultado = await _organizacaoClienteAppService.CriarOrganizacaoClienteAsync(request);
             if ( resultado == null )
