@@ -19,6 +19,7 @@ namespace MonitoramentoTerapeutico.Application
             CreateMap<MetricaDesempenhoDto, MetricaDesempenho>(MemberList.Destination).ReverseMap();
             CreateMap<HabilidadeAvaliadaDto, HabilidadeAvaliada>(MemberList.Destination).ReverseMap();
             CreateMap<SessaoInterativaDto, SessaoInterativa>(MemberList.Destination).ReverseMap();
+            CreateMap<OrganizacaoClienteDto, OrganizacaoCliente>(MemberList.Destination).ReverseMap();
         }   
     }
 }

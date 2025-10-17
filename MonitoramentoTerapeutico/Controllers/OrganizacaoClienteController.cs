@@ -36,5 +36,65 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
             });
         }
+
+        [HttpGet("{idOrganizacao}")]
+        public async Task<IActionResult> ObterOrganizacao(string idOrganizacao)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(idOrganizacao) )
+                    return BadRequest(new { sucesso = false, mensagem = "ID da organização é obrigatório." });
+
+                var organizacao = await _organizacaoClienteAppService.ObterOrganizacaoClientePorIdAsync(idOrganizacao);
+                
+                if (organizacao == null)
+                    return NotFound(new { sucesso = false, mensagem = "Organização não encontrada." });
+
+                return Ok(organizacao);
+            }
+            catch (System.Exception ex)
+            {
+                _logger.RegistrarException(ex, new Dictionary<string, string>
+                {
+                    ["OrganizacaoId"] = idOrganizacao,
+                    ["Acao"] = "ObterOrganizacao"
+                });
+
+                return StatusCode(500, new { sucesso = false, mensagem = "Erro interno do servidor." });
+            }
+        }
+
+        [HttpPut("{idOrganizacao}")]
+        public async Task<IActionResult> AtualizarOrganizacao(string idOrganizacao, [FromBody] OrganizacaoClienteDto dados)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(idOrganizacao))
+                    return BadRequest(new { sucesso = false, mensagem = "ID da organização é obrigatório." });
+
+                if (dados == null)
+                    return BadRequest(new { sucesso = false, mensagem = "Dados para atualização são obrigatórios." });
+
+                if (string.IsNullOrWhiteSpace(dados.Nome))
+                    return BadRequest(new { sucesso = false, mensagem = "Nome da organização é obrigatório." });
+
+                var organizacaoAtualizada = await _organizacaoClienteAppService.AtualizarOrganizacaoClienteAsync(idOrganizacao, dados);
+                
+                if (organizacaoAtualizada == null)
+                    return NotFound(new { sucesso = false, mensagem = "Organização não encontrada." });
+
+                return Ok(organizacaoAtualizada);
+            }
+            catch (System.Exception ex)
+            {
+                _logger.RegistrarException(ex, new Dictionary<string, string>
+                {
+                    ["OrganizacaoId"] = idOrganizacao,
+                    ["Acao"] = "AtualizarOrganizacao"
+            });
+
+                return StatusCode(500, new { sucesso = false, mensagem = "Erro interno do servidor." });
+            }
+        }
     }
 }

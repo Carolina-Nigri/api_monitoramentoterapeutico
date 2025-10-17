@@ -67,5 +67,55 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao buscar organização por id do cliente.", ex);
             }
         }
+
+        public async Task<OrganizacaoCliente> BuscarOrganizacaoPorIdAsync(string id)
+        {
+            try
+            {
+                var organizacaoEntity = await _database.BuscarEntidadeAsync<OrganizacaoClienteEntity>(
+                    nameof(OrganizacaoClienteEntity),
+                    "OrganizacaoCliente",
+                    id
+                );
+
+                if (organizacaoEntity == null)
+                {
+                    return null;
+                }
+
+                return _organizacaoConverter.Convert(organizacaoEntity);
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "BuscarOrganizacaoPorIdAsync" },
+                        { "OrganizacaoId", id }
+                    });
+                throw new Exception("Erro ao buscar organização por ID.", ex);
+            }
+        }
+
+        public async Task<bool> AtualizarOrganizacaoClienteAsync(OrganizacaoCliente organizacao)
+        {
+            try
+            {
+                await _database.AtualizarEntidadeAsync(
+                    nameof(OrganizacaoClienteEntity),
+                    _organizacaoConverter.Convert(organizacao));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "AtualizarOrganizacaoClienteAsync" },
+                        { "OrganizacaoId", organizacao?.Id ?? "N/A" }
+                    });
+                throw new Exception("Erro ao atualizar organização cliente.", ex);
+            }
+        }
     }
 }

@@ -7,5 +7,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
     {
         Task<bool> AdicionarOrganizacaoClienteAsync(OrganizacaoCliente organizacaoCliente);
         Task<OrganizacaoCliente> BuscarOrganizacaoPorClientId(string clientId);
+        Task<OrganizacaoCliente> BuscarOrganizacaoPorIdAsync(string id);
+        Task<bool> AtualizarOrganizacaoClienteAsync(OrganizacaoCliente organizacao);
     }
 }

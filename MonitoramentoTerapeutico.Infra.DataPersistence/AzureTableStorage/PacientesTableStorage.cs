@@ -163,6 +163,11 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
 
         public async Task<List<Paciente>> BuscarListaPacientesPorListaDeIds(List<string> pacienteIds)
         {
+            if ( pacienteIds == null )
+            {
+                return null;
+            }
+
             try
             {
                 var listaEntities = new List<PacienteEntity>();

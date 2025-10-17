@@ -110,7 +110,7 @@ namespace MonitoramentoTerapeutico.Controllers
             }
         }
 
-        [Authorize(Policy = Policies.UsuarioSitePolicy)]
+        //[Authorize(Policy = Policies.UsuarioSitePolicy)]
         [HttpGet("validar-nome-usuario")]
         public async Task<IActionResult> ValidarNomeUsuario([FromQuery] string nomeUsuario)
         {
@@ -121,6 +121,33 @@ namespace MonitoramentoTerapeutico.Controllers
 
             var existe = await _usuariosAppService.ValidarNomeUsuario(nomeUsuario);
             return Ok(new { sucesso = true, existe });
+        }
+
+        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [HttpDelete("deletar/{idUsuario}")]
+        public async Task<IActionResult> DeletarUsuario([FromRoute] string idUsuario)
+        {
+            if (string.IsNullOrWhiteSpace(idUsuario))
+            {
+                return BadRequest("ID do usuário é obrigatório.");
+            }
+
+            try
+            {
+                var sucesso = await _usuariosAppService.DeletarUsuarioAsync(idUsuario);
+                if (sucesso)
+                {
+                    return Ok(sucesso);
+                }
+                else
+                {
+                    return NotFound("Usuário não encontrado.");
+                }
+            }
+            catch (System.Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }

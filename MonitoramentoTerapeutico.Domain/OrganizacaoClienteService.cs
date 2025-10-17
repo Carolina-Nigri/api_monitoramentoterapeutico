@@ -18,5 +18,24 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _organizacaoClienteRepository.BuscarOrganizacaoPorClientId(clientId);
         }
+
+        public async Task<OrganizacaoCliente> BuscarOrganizacaoPorIdAsync(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return null;
+
+            return await _organizacaoClienteRepository.BuscarOrganizacaoPorIdAsync(id);
+        }
+
+        public async Task<bool> AtualizarOrganizacaoClienteAsync(OrganizacaoCliente organizacao)
+        {
+            if (organizacao == null || string.IsNullOrWhiteSpace(organizacao.Id))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(organizacao.Nome))
+                return false;
+
+            return await _organizacaoClienteRepository.AtualizarOrganizacaoClienteAsync(organizacao);
+        }
     }
 }
