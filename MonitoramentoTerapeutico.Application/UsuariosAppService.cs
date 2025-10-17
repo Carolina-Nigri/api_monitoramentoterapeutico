@@ -17,12 +17,12 @@ namespace MonitoramentoTerapeutico.Application
         private readonly IUsuariosService _usuariosService = usuariosService;
         private readonly IMapper _mapper = mapper;
 
-        public async Task<UsuarioDto> CriarUsuarioAsync(UsuarioDto usuarioDto, string idPaciente)
+        public async Task<UsuarioDto> CriarUsuarioAsync(UsuarioDto usuarioDto, string idPaciente, string senha = null)
         {
             var usuario = _mapper.Map<Usuario>(usuarioDto);
             
-            var senha = !string.IsNullOrWhiteSpace(usuarioDto.Senha) 
-                ? usuarioDto.Senha 
+            senha = !string.IsNullOrWhiteSpace(senha) 
+                ? senha 
                 : $"{usuario.NomeUsuario}@123";
             
             usuario.Senha = HashUtils.GerarHashSha256(senha);

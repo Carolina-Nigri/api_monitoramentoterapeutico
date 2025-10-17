@@ -7,7 +7,6 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
     public interface IOrganizacaoClienteAppService
     {
         Task<OrganizacaoCliente> CriarOrganizacaoClienteAsync(OrganizacaoClienteDto request);
-        Task<OrganizacaoCliente> CriarOrganizacaoComAdministradorAsync(CriarOrganizacaoComAdministradorDto request);
         Task<OrganizacaoClienteDto> ObterOrganizacaoClientePorIdAsync(string id);
         Task<OrganizacaoClienteDto> AtualizarOrganizacaoClienteAsync(string id, OrganizacaoClienteDto dadosAtualizacao);
     }

@@ -22,6 +22,7 @@ namespace MonitoramentoTerapeutico.Controllers
         public async Task<IActionResult> CriarUsuarioPorTipo(
             [FromRoute] string tipo,
             [FromBody] UsuarioDto usuario,
+            [FromBody] string senha = null,
             [FromQuery] string idPaciente = null)
         {
             tipo = tipo.ToUpper();
@@ -39,7 +40,7 @@ namespace MonitoramentoTerapeutico.Controllers
 
             try
             {
-                var usuarioCriado = await _usuariosAppService.CriarUsuarioAsync(usuario, idPaciente);
+                var usuarioCriado = await _usuariosAppService.CriarUsuarioAsync(usuario, idPaciente, senha);
                 if (usuarioCriado != null)
                 {
                     var mensagem = usuario.Tipo == TipoUsuario.Cuidador && !string.IsNullOrWhiteSpace(idPaciente)
