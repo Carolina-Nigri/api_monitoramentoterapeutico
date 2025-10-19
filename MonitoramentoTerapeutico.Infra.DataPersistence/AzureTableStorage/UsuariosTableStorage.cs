@@ -185,7 +185,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             {
                 var listaEntities = await _database.BuscarTodasEntidadesAsync<UsuarioEntity>(
                     nameof(UsuarioEntity),
-                    usuario => usuario.RowKey == nomeUsuario && usuario.Ativo == true);
+                    usuario => usuario.RowKey == nomeUsuario);
 
                 return listaEntities != null && listaEntities.Count > 0;
             }

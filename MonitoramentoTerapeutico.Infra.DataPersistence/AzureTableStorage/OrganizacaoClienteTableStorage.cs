@@ -72,18 +72,16 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
         {
             try
             {
-                var organizacaoEntity = await _database.BuscarEntidadeAsync<OrganizacaoClienteEntity>(
+                var organizacaoEntity = await _database.BuscarTodasEntidadesAsync<OrganizacaoClienteEntity>(
                     nameof(OrganizacaoClienteEntity),
-                    "OrganizacaoCliente",
-                    id
+                    u => u.PartitionKey == id
                 );
 
-                if (organizacaoEntity == null)
+                if ( organizacaoEntity == null || organizacaoEntity.Count == 0 )
                 {
                     return null;
                 }
-
-                return _organizacaoConverter.Convert(organizacaoEntity);
+                return _organizacaoConverter.Convert(organizacaoEntity.FirstOrDefault());
             }
             catch (Exception ex)
             {

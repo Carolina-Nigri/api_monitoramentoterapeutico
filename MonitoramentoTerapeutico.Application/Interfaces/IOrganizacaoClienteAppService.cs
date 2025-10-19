@@ -10,5 +10,7 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
         Task<OrganizacaoCliente> CriarOrganizacaoComAdministradorAsync(CriarOrganizacaoComAdministradorDto request);
         Task<OrganizacaoClienteDto> ObterOrganizacaoClientePorIdAsync(string id);
         Task<OrganizacaoClienteDto> AtualizarOrganizacaoClienteAsync(string id, OrganizacaoClienteDto dadosAtualizacao);
+        Task<bool> ValidarClientIdAsync(string clientId);
+        Task<string> GerarNovoClientSecretAsync(string idOrganizacao);
     }
 }
