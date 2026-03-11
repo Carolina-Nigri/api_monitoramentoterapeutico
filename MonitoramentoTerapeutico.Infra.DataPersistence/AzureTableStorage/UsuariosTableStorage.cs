@@ -185,7 +185,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             {
                 var listaEntities = await _database.BuscarTodasEntidadesAsync<UsuarioEntity>(
                     nameof(UsuarioEntity),
-                    usuario => usuario.RowKey == nomeUsuario && usuario.Ativo == true);
+                    usuario => usuario.RowKey == nomeUsuario);
 
                 return listaEntities != null && listaEntities.Count > 0;
             }
@@ -198,6 +198,35 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                         { "NomeUsuario", nomeUsuario }
                     });
                 throw new Exception("Erro ao validar nome de usuário.", ex);
+            }
+        }
+
+        public async Task<bool> DeletarUsuarioAsync(string idUsuario)
+        {
+            try
+            {
+                var usuarioEntity = await _database.BuscarTodasEntidadesAsync<UsuarioEntity>(
+                    nameof(UsuarioEntity),
+                    u => u.PartitionKey == idUsuario
+                );
+
+                if (usuarioEntity == null || usuarioEntity.Count == 0)
+                {
+                    return false;
+                }
+
+                await _database.DeletarEntidadeAsync(nameof(UsuarioEntity), usuarioEntity.FirstOrDefault());
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "DeletarUsuarioAsync" },
+                        { "IdUsuario", idUsuario }
+                    });
+                throw new Exception("Erro ao deletar usuário.", ex);
             }
         }
     }

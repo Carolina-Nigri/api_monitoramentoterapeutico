@@ -73,5 +73,10 @@ namespace MonitoramentoTerapeutico.Domain
         {
             return await _usuariosRepository.ValidarNomeUsuarioAsync(nomeUsuario);
         }
+
+        public async Task<bool> DeletarUsuarioAsync(string idUsuario)
+        {
+            return await _usuariosRepository.DeletarUsuarioAsync(idUsuario);
+        }
     }
 }

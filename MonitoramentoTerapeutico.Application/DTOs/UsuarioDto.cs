@@ -29,6 +29,9 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         [JsonPropertyName("telefone")]
         public string Telefone { get; set; }
 
+        [JsonPropertyName("senha")]
+        public string Senha { get; set; }
+
         [JsonPropertyName("tipo")]
         public string Tipo { get; set; }
 

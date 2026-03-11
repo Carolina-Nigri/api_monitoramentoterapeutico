@@ -8,6 +8,7 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
     {
         Task<UsuarioDto> CriarUsuarioAsync(UsuarioDto usuario, string idPaciente);
         Task<UsuarioDto> AtualizarUsuarioAsync(UsuarioDto usuario);
+        Task<bool> DeletarUsuarioAsync(string idUsuario);
         Task<List<UsuarioDto>> BuscarListaCuidadoresPorTerapeuta(string idTerapeuta);
         Task<UsuarioDto> BuscarDadosUsuario(string nomeUsuario);
         Task<List<UsuarioDto>> BuscarMembrosOrganizacaoPorTipoUsuario(string idOrganizacao, string tipoUsuario);

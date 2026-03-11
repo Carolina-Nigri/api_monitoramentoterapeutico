@@ -20,7 +20,11 @@ namespace MonitoramentoTerapeutico.Application
         public async Task<UsuarioDto> CriarUsuarioAsync(UsuarioDto usuarioDto, string idPaciente)
         {
             var usuario = _mapper.Map<Usuario>(usuarioDto);
-            var senha = $"{usuario.NomeUsuario}@123";
+            
+            var senha = !string.IsNullOrWhiteSpace(usuarioDto.Senha) 
+                ? usuarioDto.Senha 
+                : $"{usuario.NomeUsuario}@123";
+            
             usuario.Senha = HashUtils.GerarHashSha256(senha);
             usuario.DataCriacao = DateTime.UtcNow;
             usuario.Ativo = true;
@@ -69,6 +73,11 @@ namespace MonitoramentoTerapeutico.Application
         public async Task<bool> ValidarNomeUsuario(string nomeUsuario)
         {
             return await _usuariosService.ValidarNomeUsuarioAsync(nomeUsuario);
+        }
+
+        public async Task<bool> DeletarUsuarioAsync(string idUsuario)
+        {
+            return await _usuariosService.DeletarUsuarioAsync(idUsuario);
         }
     }
 }
