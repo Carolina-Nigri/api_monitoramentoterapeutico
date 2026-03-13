@@ -29,6 +29,8 @@ namespace MonitoramentoTerapeutico
 
         private static void ConfigurarInjecoesApplicationLayer(ContainerBuilder builder)
         {
+            builder.RegisterType<ProtocoloIntervencaoAppService>().As<IProtocoloIntervencaoAppService>();
+            builder.RegisterType<CategoriaAppService>().As<ICategoriaAppService>();
             builder.RegisterType<HabilidadesAppService>().As<IHabilidadesAppService>();
             builder.RegisterType<SessaoInterativaAppService>().As<ISessaoInterativaAppService>();
             builder.RegisterType<UsuariosAppService>().As<IUsuariosAppService>();
@@ -42,6 +44,8 @@ namespace MonitoramentoTerapeutico
         private static void ConfigurarInjecoesDomainLayer(ContainerBuilder builder)
         {
             // Repositories
+            builder.RegisterType<ProtocoloIntervencaoTableStorage>().As<IProtocoloIntervencaoRepository>();
+            builder.RegisterType<CategoriaTableStorage>().As<ICategoriaRepository>();
             builder.RegisterType<HabilidadesTableStorage>().As<IHabilidadesRepository>();
             builder.RegisterType<SessaoInterativaTableStorage>().As<ISessaoInterativaRepository>();
             builder.RegisterType<UsuariosTableStorage>().As<IUsuariosRepository>();
@@ -51,6 +55,8 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<MetricasDesempenhoTableStorage>().As<IMetricasDesempenhoRepository>();
 
             // Services
+            builder.RegisterType<ProtocoloIntervencaoService>().As<IProtocoloIntervencaoService>();
+            builder.RegisterType<CategoriaService>().As<ICategoriaService>();
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
             builder.RegisterType<SessaoInterativaService>().As<ISessaoInterativaService>();
             builder.RegisterType<UsuariosService>().As<IUsuariosService>();
@@ -74,6 +80,9 @@ namespace MonitoramentoTerapeutico
 
             builder.RegisterType<AzureTableFactory>().As<IAzureTableFactory>();
             builder.RegisterType<AzureTableDatabase>().As<IAzureTableDatabase>();
+            
+            builder.RegisterType<ProtocoloIntervencaoEntityConverter>().As<ITwoWayConverter<ProtocoloIntervencaoEntity, ProtocoloIntervencao>>();
+            builder.RegisterType<CategoriaEntityConverter>().As<ITwoWayConverter<CategoriaEntity, Categoria>>();
             builder.RegisterType<HabilidadeEntityConverter>().As<ITwoWayConverter<HabilidadeEntity, Habilidade>>();
             builder.RegisterType<SessaoInterativaEntityConverter>().As<ITwoWayConverter<SessaoInterativaEntity, SessaoInterativa>>();
             builder.RegisterType<HabilidadeAvaliadaEntityConverter>().As<ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada>>();
