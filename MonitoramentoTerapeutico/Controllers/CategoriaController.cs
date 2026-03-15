@@ -49,15 +49,15 @@ namespace MonitoramentoTerapeutico.Controllers
         }
 
         [Authorize(Policy = Policies.AdministradorPolicy)]
-        [HttpPut("{id}")]
-        public async Task<IActionResult> AtualizarCategoria(string id, [FromBody] CategoriaDto categoria)
+        [HttpPut("atualizar")]
+        public async Task<IActionResult> AtualizarCategoria([FromBody] CategoriaDto categoria)
         {
             if (categoria == null)
             {
                 return BadRequest("Categoria é obrigatória.");
             }
 
-            if (string.IsNullOrWhiteSpace(id))
+            if (string.IsNullOrWhiteSpace(categoria.Id))
             {
                 return BadRequest("ID da categoria é obrigatório.");
             }
@@ -69,7 +69,6 @@ namespace MonitoramentoTerapeutico.Controllers
 
             try
             {
-                categoria.Id = id;
                 var resultado = await _categoriaAppService.AtualizarCategoriaAsync(categoria);
                 if (resultado)
                 {
@@ -141,7 +140,7 @@ namespace MonitoramentoTerapeutico.Controllers
         }
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
-        [HttpGet("listar/todas")]
+        [HttpGet("listar")]
         public async Task<IActionResult> ListarCategorias()
         {
             try

@@ -49,15 +49,15 @@ namespace MonitoramentoTerapeutico.Controllers
         }
 
         [Authorize(Policy = Policies.AdministradorPolicy)]
-        [HttpPut("{id}")]
-        public async Task<IActionResult> AtualizarProtocolo(string id, [FromBody] ProtocoloIntervencaoDto protocolo)
+        [HttpPut("atualizar")]
+        public async Task<IActionResult> AtualizarProtocolo([FromBody] ProtocoloIntervencaoDto protocolo)
         {
             if (protocolo == null)
             {
                 return BadRequest("Protocolo é obrigatório.");
             }
 
-            if (string.IsNullOrWhiteSpace(id))
+            if (string.IsNullOrWhiteSpace(protocolo.Id))
             {
                 return BadRequest("ID do protocolo é obrigatório.");
             }
@@ -69,7 +69,6 @@ namespace MonitoramentoTerapeutico.Controllers
 
             try
             {
-                protocolo.Id = id;
                 var resultado = await _protocoloAppService.AtualizarProtocoloAsync(protocolo);
                 if (resultado)
                 {
@@ -141,7 +140,7 @@ namespace MonitoramentoTerapeutico.Controllers
         }
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
-        [HttpGet("listar/todos")]
+        [HttpGet("listar")]
         public async Task<IActionResult> ListarProtocolos()
         {
             try
