@@ -11,8 +11,11 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         [JsonPropertyName("paciente_id")]
         public string PacienteId { get; set; }
 
-        [JsonPropertyName("categoria")]
-        public string Categoria { get; set; }
+        [JsonPropertyName("categoria_id")]
+        public string CategoriaId { get; set; }
+
+        [JsonPropertyName("protocolo_id")]
+        public string ProtocoloId { get; set; }
 
         [JsonPropertyName("habilidade_id")]
         public string HabilidadeId { get; set; }

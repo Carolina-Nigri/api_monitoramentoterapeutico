@@ -6,8 +6,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
 {
     public class CuidadorPacienteEntity : ITableEntity
     {
-        public string PartitionKey { get; set; } // Id Cuidador
-        public string RowKey { get; set; } // Id Paciente
+        public string PartitionKey { get; set; } // CuidadorId
+        public string RowKey { get; set; } // PacienteId
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
         public DateTime DataCriacao { get; set; }

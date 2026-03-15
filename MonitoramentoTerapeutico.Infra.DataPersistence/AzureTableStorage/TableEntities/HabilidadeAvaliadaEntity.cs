@@ -6,12 +6,13 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
 {
     public class HabilidadeAvaliadaEntity : ITableEntity
     {
-        public string PartitionKey { get; set; }
-        public string RowKey { get; set; }
+        public string PartitionKey { get; set; } // SessaoId
+        public string RowKey { get; set; } // HabilidadeId
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
         public string PacienteId { get; set; }
-        public string CategoriaHabilidade { get; set; }
+        public string CategoriaId { get; set; }
+        public string ProtocoloId { get; set; }
         public int Oportunidades { get; set; }
         public int Acertos { get; set; }
         public DateTime DataHora { get; set; }

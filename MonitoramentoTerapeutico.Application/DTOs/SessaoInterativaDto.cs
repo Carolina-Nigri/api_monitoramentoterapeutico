@@ -15,6 +15,9 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         [JsonPropertyName("usuario_id")]
         public string UsuarioId { get; set; }
         
+        [JsonPropertyName("protocolo_id")]
+        public string ProtocoloId { get; set; }
+        
         [JsonPropertyName("data_hora")]
         public DateTime DataHora { get; set; }
         

@@ -4,9 +4,10 @@ namespace MonitoramentoTerapeutico.Domain.Models
 {
     public class MetaTerapeutica
     {
-        public string Id { get; set; } // partitionkey
-        public string PacienteId { get; set; } // rowkey
-        public string Categoria { get; set; }
+        public string Id { get; set; }
+        public string PacienteId { get; set; }
+        public string CategoriaId { get; set; }
+        public string ProtocoloId { get; set; }
         public string HabilidadeId { get; set; }
         public string Descricao { get; set; }
         public DateTime DataInicio { get; set; }

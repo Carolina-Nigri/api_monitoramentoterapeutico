@@ -8,6 +8,7 @@ namespace MonitoramentoTerapeutico.Domain.Models
         public string Id { get; set; }
         public string PacienteId { get; set; }
         public string UsuarioId { get; set; }
+        public string ProtocoloId { get; set; }
         public List<HabilidadeAvaliada> Habilidades { get; set; }
         public DateTime DataHora { get; set; }
     }

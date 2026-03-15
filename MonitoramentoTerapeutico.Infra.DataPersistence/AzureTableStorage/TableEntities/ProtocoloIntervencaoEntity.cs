@@ -6,8 +6,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
 {
     public class ProtocoloIntervencaoEntity : ITableEntity
     {
-        public string PartitionKey { get; set; }
-        public string RowKey { get; set; }
+        public string PartitionKey { get; set; } // Fixo: "ProtocoloIntervencao"
+        public string RowKey { get; set; } // ProtocoloId
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
         public string Nome { get; set; }

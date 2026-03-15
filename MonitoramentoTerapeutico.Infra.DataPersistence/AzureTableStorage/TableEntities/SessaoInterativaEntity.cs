@@ -6,11 +6,12 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
 {
     public class SessaoInterativaEntity : ITableEntity
     {
-        public string PartitionKey { get; set; }
-        public string RowKey { get; set; }
+        public string PartitionKey { get; set; } // Id
+        public string RowKey { get; set; } // PacienteId
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
         public string UsuarioId { get; set; }
+        public string ProtocoloId { get; set; }
         public DateTime DataHora { get; set; }
     }
 }
