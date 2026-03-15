@@ -20,7 +20,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
         #region NiveisDificuldade
         Task<List<NivelDificuldade>> ObterNiveisDificuldadePorPaciente(string pacienteId);
         Task<NivelDificuldade> CriarOuAtualizarNivelDificuldade(NivelDificuldade nivelDificuldade);
-        Task<bool> DeletarNivelDificuldade(string pacienteId, string categoria);
+        Task<bool> DeletarNivelDificuldade(string pacienteId, string categoriaId);
         #endregion
 
         #region DeleçãoEmLote

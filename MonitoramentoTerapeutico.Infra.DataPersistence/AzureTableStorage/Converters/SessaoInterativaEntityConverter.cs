@@ -1,6 +1,7 @@
 ﻿using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+
 namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Converters
 {
     public class SessaoInterativaEntityConverter : ITwoWayConverter<SessaoInterativaEntity, SessaoInterativa>
@@ -12,6 +13,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 Id = source.PartitionKey,
                 PacienteId = source.RowKey,
                 UsuarioId = source.UsuarioId,
+                ProtocoloId = source.ProtocoloId,
                 DataHora = source.DataHora,
                 Habilidades = null // Não salva no banco de sessao interativa
             };
@@ -24,7 +26,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 PartitionKey = source.Id,
                 RowKey = source.PacienteId,
                 UsuarioId = source.UsuarioId,
-                DataHora = source.DataHora                
+                ProtocoloId = source.ProtocoloId,
+                DataHora = source.DataHora
             };
         }
     }

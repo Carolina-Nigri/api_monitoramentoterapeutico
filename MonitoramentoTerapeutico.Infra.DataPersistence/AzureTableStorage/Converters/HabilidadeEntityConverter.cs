@@ -10,10 +10,11 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
         {
             return new Habilidade
             {
-                Id = source.PartitionKey,
-                Categoria = source.RowKey,
+                Id = source.RowKey,
                 Nome = source.Nome,
                 Descricao = source.Descricao,
+                CategoriaId = source.CategoriaId,
+                ProtocoloId = source.PartitionKey,
                 Nivel = source.Nivel
             };
         }
@@ -22,10 +23,11 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
         {
             return new HabilidadeEntity
             {
-                PartitionKey = source.Id,
-                RowKey = source.Categoria,
+                PartitionKey = source.ProtocoloId,
+                RowKey = source.Id,
                 Nome = source.Nome,
                 Descricao = source.Descricao,
+                CategoriaId = source.CategoriaId,
                 Nivel = source.Nivel
             };
         }

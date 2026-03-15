@@ -12,7 +12,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 SessaoId = source.PartitionKey,
                 HabilidadeId = source.RowKey,
                 PacienteId = source.PacienteId,
-                CategoriaHabilidade = source.CategoriaHabilidade,
+                CategoriaId = source.CategoriaId,
+                ProtocoloId = source.ProtocoloId,
                 Acertos = source.Acertos,
                 Oportunidades = source.Oportunidades,
                 DataHora = source.DataHora
@@ -26,7 +27,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 PartitionKey = source.SessaoId,
                 RowKey = source.HabilidadeId,
                 PacienteId = source.PacienteId,
-                CategoriaHabilidade = source.CategoriaHabilidade,
+                CategoriaId = source.CategoriaId,
+                ProtocoloId = source.ProtocoloId,
                 Acertos = source.Acertos,
                 Oportunidades = source.Oportunidades,
                 DataHora = source.DataHora

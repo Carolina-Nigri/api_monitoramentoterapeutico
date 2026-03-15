@@ -190,9 +190,9 @@ namespace MonitoramentoTerapeutico.Controllers
                 return BadRequest("ID do paciente é obrigatório.");
             }
 
-            if (string.IsNullOrWhiteSpace(nivelDificuldade.Categoria))
+            if (string.IsNullOrWhiteSpace(nivelDificuldade.CategoriaId))
             {
-                return BadRequest("Categoria é obrigatória.");
+                return BadRequest("ID da categoria é obrigatório.");
             }
 
             try
@@ -208,21 +208,21 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
         [HttpDelete("niveis")]
-        public async Task<IActionResult> DeletarNivelDificuldade([FromQuery] string pacienteId, [FromQuery] string categoria)
+        public async Task<IActionResult> DeletarNivelDificuldade([FromQuery] string pacienteId, [FromQuery] string categoriaId)
         {
             if (string.IsNullOrWhiteSpace(pacienteId))
             {
                 return BadRequest("ID do paciente é obrigatório.");
             }
 
-            if (string.IsNullOrWhiteSpace(categoria))
+            if (string.IsNullOrWhiteSpace(categoriaId))
             {
-                return BadRequest("Categoria é obrigatória.");
+                return BadRequest("ID da categoria é obrigatório.");
             }
 
             try
             {
-                var resultado = await _pacientesAppService.DeletarNivelDificuldade(pacienteId, categoria);
+                var resultado = await _pacientesAppService.DeletarNivelDificuldade(pacienteId, categoriaId);
                 if (resultado)
                 {
                     return Ok(resultado);

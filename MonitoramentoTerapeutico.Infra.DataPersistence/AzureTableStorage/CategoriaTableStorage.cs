@@ -162,7 +162,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 List<Categoria> categorias = new List<Categoria>();
                 listaEntities.ForEach(c => 
                 {
-                    if (c.ProtocoloId == protocoloId)
+                    if (c.PartitionKey == protocoloId)
                     {
                         categorias.Add(_categoriaConverter.Convert(c));
                     }

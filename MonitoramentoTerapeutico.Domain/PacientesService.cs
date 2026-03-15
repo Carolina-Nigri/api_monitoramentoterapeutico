@@ -116,9 +116,9 @@ namespace MonitoramentoTerapeutico.Domain
             return await _pacientesRepository.CriarOuAtualizarNivelDificuldadeAsync(nivelDificuldade);
         }
 
-        public async Task<bool> DeletarNivelDificuldade(string pacienteId, string categoria)
+        public async Task<bool> DeletarNivelDificuldade(string pacienteId, string categoriaId)
         {
-            return await _pacientesRepository.DeletarNivelDificuldadeAsync(pacienteId, categoria);
+            return await _pacientesRepository.DeletarNivelDificuldadeAsync(pacienteId, categoriaId);
         }
 
         public async Task<bool> DeletarTodasRelacoesCuidadorPaciente(string pacienteId)

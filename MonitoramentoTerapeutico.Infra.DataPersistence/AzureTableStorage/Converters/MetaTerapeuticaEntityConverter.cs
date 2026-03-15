@@ -12,7 +12,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
             {
                 Id = source.PartitionKey,
                 PacienteId = source.RowKey,
-                Categoria = source.Categoria,
+                CategoriaId = source.CategoriaId,
+                ProtocoloId = source.ProtocoloId,
                 HabilidadeId = source.HabilidadeId,
                 Descricao = source.Descricao,
                 DataInicio = source.DataInicio,
@@ -28,7 +29,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
             {
                 PartitionKey = source.Id,
                 RowKey = source.PacienteId,
-                Categoria = source.Categoria,
+                CategoriaId = source.CategoriaId,
+                ProtocoloId = source.ProtocoloId,
                 HabilidadeId = source.HabilidadeId,
                 Descricao = source.Descricao,
                 DataInicio = source.DataInicio,

@@ -84,7 +84,7 @@ namespace MonitoramentoTerapeutico.Domain
             if (string.IsNullOrWhiteSpace(meta.PacienteId))
                 return false;
 
-            if (string.IsNullOrWhiteSpace(meta.Categoria))
+            if (string.IsNullOrWhiteSpace(meta.CategoriaId))
                 return false;
 
             if (string.IsNullOrWhiteSpace(meta.Descricao))

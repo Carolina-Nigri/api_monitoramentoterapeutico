@@ -12,7 +12,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
             {
                 Id = source.RowKey,
                 Nome = source.Nome,
-                ProtocoloId = source.ProtocoloId,
+                ProtocoloId = source.PartitionKey,
                 DataCriacao = source.DataCriacao
             };
         }
@@ -24,7 +24,6 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 PartitionKey = source.ProtocoloId,
                 RowKey = source.Id,
                 Nome = source.Nome,
-                ProtocoloId = source.ProtocoloId,
                 DataCriacao = source.DataCriacao
             };
         }
