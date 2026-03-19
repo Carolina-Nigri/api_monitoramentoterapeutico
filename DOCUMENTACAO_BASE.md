@@ -1,901 +1,1328 @@
-# 📚 Documentação da Arquitetura - Sistema de Monitoramento Terapêutico (Base)
+# 📘 Documentação Base - Monitoramento Terapêutico API
 
-**Data do PR de referência:** 11/03/2026
-**Documentação atualizada em:** 18/03/2026
-**Escopo:** Arquitetura, estrutura e padrões do backend (base)  
-
----
-
-## 📖 Índice
-
-1. [Visão Geral do Sistema](#visão-geral-do-sistema)
-2. [Arquitetura em Camadas](#arquitetura-em-camadas)
-3. [Entidades Principais do Sistema](#entidades-principais-do-sistema)
-4. [Padrões de Desenvolvimento](#padrões-de-desenvolvimento)
-5. [Fluxo de Requisição (Request-Response)](#fluxo-de-requisição)
-6. [Banco de Dados](#banco-de-dados)
-7. [Autenticação e Autorização](#autenticação-e-autorização)
-8. [Estrutura de Projetos .NET](#estrutura-de-projetos-net)
+**Atualizada em:** 19/03/2026
+**Última alteração no código:** 19/10/2025 (commit)
+**Último merge:** 11/03/2026 (PR 13)
 
 ---
 
-## Visão Geral do Sistema
+## 📑 Índice
 
-O **Sistema de Monitoramento Terapêutico** é uma aplicação ASP.NET Core 9 desenvolvida para gerenciar e acompanhar sessões terapêuticas, habilidades de pacientes e métricas de desempenho.
-
-### Características Principais
-- **Gestão de Pacientes:** Criar, atualizar, excluir e listar pacientes associados a terapeutas
-- **Sessões Interativas:** Registrar e rastrear sessões de intervenção terapêutica
-- **Avaliação de Habilidades:** Registrar o progresso de habilidades específicas durante sessões
-- **Metas Terapêuticas:** Definir metas de desempenho para pacientes
-- **Métricas de Desempenho:** Acompanhar métricas customizáveis de progresso
-- **Gestão de Usuários:** Controlar terapeutas, assistentes, cuidadores e pacientes
-- **Multi-tenancy Leve:** Suporte a múltiplas organizações cliente
-
-### Stack Tecnológico
-- **Framework:** ASP.NET Core 9
-- **Banco de Dados:** Azure Table Storage (NoSQL)
-- **ORM/Mapping:** AutoMapper
-- **Injeção de Dependência:** Autofac
-- **Autenticação:** JWT Bearer Token
-- **Logging:** Azure Application Insights
-- **Documentação API:** Swagger (OpenAPI)
-- **Serialização:** System.Text.Json
+1. [Visão Geral do Sistema](#1-visão-geral-do-sistema)
+2. [Arquitetura em 4 Camadas](#2-arquitetura-em-4-camadas)
+3. [Estrutura de Banco de Dados](#3-estrutura-de-banco-de-dados)
+4. [Padrões e Convenções](#4-padrões-e-convenções)
+5. [Autenticação e Autorização](#5-autenticação-e-autorização)
+6. [Fluxo de Dados de Métricas dos Jogos](#6-fluxo-de-dados-de-métricas-dos-jogos)
+7. [Modelos de Domínio Principais](#7-modelos-de-domínio-principais)
+8. [Endpoints da API](#8-endpoints-da-api)
+9. [Configuração e Injeção de Dependências](#9-configuração-e-injeção-de-dependências)
 
 ---
 
-## Arquitetura em Camadas
+## 1. Visão Geral do Sistema
 
-O projeto segue o padrão **Clean Architecture** com 4 camadas principais, organizado em 5 projetos .NET:
+### O que é a Aplicação?
+
+A **Monitoramento Terapêutico API** é um backend que gerencia dados de pacientes em terapia, permitindo o rastreamento de habilidades terapêuticas, metas de intervenção e métricas de desempenho coletadas de **clientes externos (jogos interativos)**.
+
+### Principais Funcionalidades
+
+- **Gestão de Pacientes**: Registro e administração de dados dos pacientes
+- **Rastreamento de Habilidades**: Categorização e avaliação de habilidades terapêuticas
+- **Metas Terapêuticas**: Definição de objetivos e acompanhamento de progresso
+- **Coleta de Métricas**: Recebimento e armazenamento de desempenho de jogos interativos
+- **Análise de Desempenho**: Processamento de dados para gerar dashboards e relatórios
+- **Gestão de Usuários**: Controle de acessos por tipos de usuários (Terapeutas, Administradores, etc.)
+
+### Tecnologias Utilizadas
+
+| Componente | Tecnologia |
+|-----------|-----------|
+| Linguagem | C# (.NET 7+) |
+| Arquitetura | Clean Architecture (4 camadas) |
+| Banco de Dados | Azure Table Storage (NoSQL) |
+| Autenticação | JWT (JSON Web Tokens) |
+| Serialização | System.Text.Json |
+| Injeção de Dependências | Autofac |
+| Mapeamento de Objetos | AutoMapper |
+| Logging | Application Insights (Azure) |
+
+---
+
+## 2. Arquitetura em 4 Camadas
+
+A aplicação segue o padrão de **Clean Architecture** com divisão clara de responsabilidades:
+
+### 2.1 Estrutura de Camadas
 
 ```
-┌─────────────────────────────────────────┐
-│  Camada de Apresentação (API)           │
-│  MonitoramentoTerapeutico/              │
-│  - Controllers                          │
-│  - Autenticação JWT                     │
-│  - Endpoints REST                       │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│  Camada de Aplicação                    │
-│  MonitoramentoTerapeutico.Application/  │
-│  - AppServices                          │
-│  - DTOs (Data Transfer Objects)         │
-│  - AutoMapper Profiles                  │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│  Camada de Domínio (Lógica de Negócio) │
-│  MonitoramentoTerapeutico.Domain/       │
-│  - Services (Regras de Negócio)         │
-│  - Modelos de Domínio                   │
-│  - Interfaces de Repositórios           │
-└──────────────┬──────────────────────────┘
-               │
-┌──────────────▼──────────────────────────┐
-│  Camada de Infraestrutura (Persistência)│
-│  MonitoramentoTerapeutico.Infra.        │
-│  DataPersistence/                       │
-│  - Repositórios (TableStorage)          │
-│  - Table Entities                       │
-│  - Conversores Bidireccionais           │
-└─────────────────────────────────────────┘
-        │
-        └──────────────────────┐
-                               │
-┌──────────────────────────────▼─────────┐
-│  Camada de Infraestrutura (Utilitários)│
-│  MonitoramentoTerapeutico.Shared/      │
-│  - Constantes e Enums                  │
-│  - Interfaces de Logger                │
-│  - Utilidades (Hash, Formatação)       │
-└─────────────────────────────────────────┘
+┌─────────────────────────────────────────────┐
+│     CAMADA 1: API (MonitoramentoTerapeutico)│
+│  Controllers, Endpoints, Configuração HTTP  │
+└──────────────────┬──────────────────────────┘
+                   ↓
+┌─────────────────────────────────────────────┐
+│  CAMADA 2: APPLICATION (*.Application)      │
+│  AppServices, DTOs, Mapeamento de Dados    │
+└──────────────────┬──────────────────────────┘
+                   ↓
+┌─────────────────────────────────────────────┐
+│  CAMADA 3: DOMAIN (*.Domain)                │
+│  Modelos, Serviços, Lógica de Negócio      │
+└──────────────────┬──────────────────────────┘
+                   ↓
+┌─────────────────────────────────────────────┐
+│  CAMADA 4: INFRA (*.Infra.DataPersistence) │
+│  Repositórios, Azure Table Storage, DB     │
+└─────────────────────────────────────────────┘
 ```
 
-### Detalhes de Cada Camada
-
-#### **1. Camada de Apresentação (Controllers)**
-- **Responsabilidade:** Receber requisições HTTP, chamar AppServices, retornar respostas
-- **Localização:** `MonitoramentoTerapeutico/Controllers/`
-- **Exemplo:** `PacientesController` → Endpoints CRUD para pacientes
-- **Autenticação:** Todos os endpoints requerem JWT Bearer Token (exceto `/api/auth/login`)
-- **Autorização:** Baseada em Policies (JWT Claims)
-
-#### **2. Camada de Aplicação (AppServices)**
-- **Responsabilidade:** Orquestrar lógica de negócio, converter DTOs para Modelos de Domínio
-- **Localização:** `MonitoramentoTerapeutico.Application/`
-- **Fluxo:** DTO (entrada) → Modelo de Domínio → Domain Service → DTO (saída)
-- **Exemplo:** `PacientesAppService` → Valida DTO, chama PacientesService
-- **Convenção:** Uma AppService por entidade principal
-
-#### **3. Camada de Domínio (Services)**
-- **Responsabilidade:** Implementar lógica de negócio, validar regras, chamar repositórios
-- **Localização:** `MonitoramentoTerapeutico.Domain/`
-- **Estrutura:** 
-  - `Services/` → Implementação de serviços de negócio
-  - `Models/` → Modelos de domínio (classes com dados + métodos de negócio)
-  - `Interfaces/` → Contratos (IServices, IRepositories)
-- **Exemplo:** `PacientesService` → Lógica de criar/atualizar/deletar paciente
-
-#### **4. Camada de Infraestrutura (Persistência)**
-- **Responsabilidade:** Acesso a dados, mapeamento entre Modelos e Tabelas
-- **Localização:** `MonitoramentoTerapeutico.Infra.DataPersistence/`
-- **Componentes:**
-  - **TableEntities:** Reproduzem estrutura das tabelas Azure Table Storage
-  - **Repositories:** Implementam operações CRUD contra Azure Table Storage
-  - **Converters:** Convertem bidireccionalmente entre TableEntity ↔ Modelo de Domínio
-  - **AzureTableFactory e AzureTableDatabase:** Gerenciam conexão com Azure
-
-#### **5. Camada Compartilhada (Utilities)**
-- **Responsabilidade:** Utilitários reutilizáveis, constantes, logging
-- **Localização:** `MonitoramentoTerapeutico.Shared/`
-- **Conteúdo:**
-  - `AppConstants.cs` → Políticas JWT, tipos de usuário, audiência
-  - `ApplicationInsightsLogger.cs` → Logger centralizado
-  - `Utilities/` → HashUtils, DateUtils, etc.
-
----
-
-## Entidades Principais do Sistema
-
-### 1. **Usuário (Usuario)**
-
-Representa qualquer usuário do sistema (terapeuta, cuidador, paciente, administrador).
-
-**Campos Principais:**
-- `id` (GUID) - Identificador único
-- `nome` - Nome completo do usuário
-- `email` - Email único do usuário
-- `tipoUsuario` - Enum: Administrador, Terapeuta, Assistente, Cuidador, Paciente
-- `organizacaoId` - FK referenciando OrganizacaoCliente (multi-tenancy)
-- `dataCriacao` - Data de cadastro
-- `ativo` - Flag de ativação
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "Usuario" (estática)
-- **RowKey:** userId
-
-**Controllers:** `UsuariosController` - Endpoints CRUD
-
----
-
-### 2. **Organização Cliente (OrganizacaoCliente)**
-
-Representa uma organização/empresa que utiliza o sistema (e.g., clínica de fonoaudiologia).
-
-**Campos Principais:**
-- `id` (GUID) - Identificador único
-- `nome` - Nome da organização
-- `clientSecret` - Chave de autenticação da organização
-- `dataCriacao` - Data de cadastro
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "OrganizacaoCliente" (estática)
-- **RowKey:** organizacaoId
-
-**Relacionamentos:** 
-- Usuários pertencem a uma organização
-- Pacientes pertencem a uma organização (via FK em OrganizacaoClienteId)
-
----
-
-### 3. **Paciente (Paciente)**
-
-Representa um paciente/cliente recebendo intervenção terapêutica.
-
-**Campos Principais:**
-- `id` (GUID) - Identificador único
-- `terapeutaId` - FK referenciando Usuário (terapeuta responsável)
-- `nome` - Nome do paciente
-- `dataNascimento` - Data de nascimento (formato string)
-- `diagnostico` - Diagnóstico ou descrição
-- `observacoes` - Observações adicionais
-- `nomeUsuario` - Username para login no jogo
-- `senhaJogo` - Senha hasheada para jogo
-- `dataCadastro` - Data de cadastro
-- `ativo` - Flag de ativação
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "Paciente" (estática)
-- **RowKey:** pacienteId
-
-**Relacionamentos:**
-- Cuidadores (tabela CuidadorPaciente - muitos-para-muitos)
-- Sessões Interativas (muitos)
-- Metas Terapêuticas (muitos)
-
-**Controllers:** `PacientesController`
-
----
-
-### 4. **Sessão Interativa (SessaoInterativa)**
-
-Representa uma sessão de avaliação/intervenção terapêutica com paciente.
-
-**Campos Principais:**
-- `id` (GUID) - Identificador único
-- `pacienteId` - FK referenciando Paciente
-- `usuarioId` - FK referenciando Usuário (terapeuta que conduziu)
-- `dataHora` - Data e hora da sessão
-- `habilidades` - Lista de HabilidadeAvaliada (avaliações feitas nesta sessão)
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "SessaoInterativa" (estática)
-- **RowKey:** sessaoId
-
-**Relacionamentos:**
-- 1 Paciente para N Sessões
-- 1 Usuário para N Sessões
-- N Habilidades Avaliadas para 1 Sessão (PartitionKey em HabilidadeAvaliada)
-
-**Controllers:** `SessaoInterativaController`
-
-**Importância:** Centro do sistema - toda avaliação de progresso é feita dentro de uma sessão.
-
----
-
-### 5. **Habilidades (Habilidade)**
-
-Representa uma habilidade específica que pode ser avaliada em sessões.
-
-**Campos Principais:**
-- `id` - Identificador único (string, não GUID - ex: "ESDM-N1-001")
-- `nome` - Nome da habilidade (ex: "Seguir instruções simples")
-- `descricao` - Descrição detalhada (opcional)
-- `categoriaId` - FK opcional para agrupamento (em futuras versões)
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "Habilidade" (estática)
-- **RowKey:** habilidadeId
-
-**Exemplo de Habilidades ESDM:**
-- "Utiliza comunicação verbal"
-- "Participa de atividades recíprocas"
-- "Imita movimentos"
-
-**Controllers:** `HabilidadesController`
-
----
-
-### 6. **Habilidade Avaliada (HabilidadeAvaliada)**
-
-Representa a avaliação de uma habilidade específica durante uma sessão.
-
-**Campos Principais:**
-- `id` (GUID) - Identificador único
-- `habilidadeId` - FK referenciando Habilidade
-- `pacienteId` - FK referenciando Paciente
-- `sessaoId` - FK referenciando SessaoInterativa
-- `nivelAtingido` - Enum: Não Iniciada, Em Progresso, Alcançada, Excepcional
-- `observacoes` - Notas/observações sobre a avaliação
-- `dataAvaliacao` - Data da avaliação
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "HabilidadeAvaliada" (estática)
-- **RowKey:** habilidadeAvaliadaId
-
-**Relacionamentos:** 
-- Faz parte de uma SessaoInterativa
-- Referencia uma Habilidade
-- Referencia um Paciente
-
-**Importância:** Registra progresso real do paciente em cada habilidade.
-
----
-
-### 7. **Meta Terapêutica (MetaTerapeutica)**
-
-Define uma meta de progresso/objetivo para um paciente em uma habilidade.
-
-**Campos Principais:**
-- `id` (GUID) - Identificador único
-- `pacienteId` - FK referenciando Paciente
-- `habilidadeId` - FK referenciando Habilidade
-- `descricao` - Descrição da meta
-- `dataInicio` - Quando a meta começou
-- `dataConclusao` - Quando a meta foi concluída (nullable)
-- `objetivo` - Meta numérica a alcançar (ex: 80% de sucesso)
-- `progresso` - Progresso atual (nullable)
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "MetaTerapeutica" (estática)
-- **RowKey:** metaTerapeuticaId
-
-**Controllers:** `MetasTerapeuticasController`
-
----
-
-### 8. **Métrica de Desempenho (MetricaDesempenho)**
-
-Registra métricas customizáveis de desempenho associadas a avaliações.
-
-**Campos Principais:**
-- `id` (GUID) - Identificador único
-- `habilidadeAvaliadaId` - FK referenciando HabilidadeAvaliada
-- `chave` - Nome/tipo da métrica (ex: "Tempo Resposta", "Tentativas")
-- `valor` - Valor numérico da métrica
-- `unidade` - Unidade de medida (ex: "segundos", "vezes")
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** "MetricaDesempenho" (estática)
-- **RowKey:** metricaDesempenhoId
-
-**Relacionamentos:** Vinculada a HabilidadeAvaliada
-
-**Controllers:** `MetricasDesempenhoController`
-
----
-
-### 9. **Cuidador-Paciente (CuidadorPaciente)**
-
-Tabela de junção para relacionamento muitos-para-muitos entre cuidadores e pacientes.
-
-**Campos Principais:**
-- `id` (GUID)
-- `pacienteId` - FK referenciando Paciente
-- `cuidadorId` - FK referenciando Usuário (cuidador)
-
-**Padrão de Armazenamento:**
-- **PartitionKey:** pacienteId
-- **RowKey:** cuidadorPacienteId
-
-**Propósito:** Permitir que múltiplos cuidadores acompanhem um paciente.
-
----
-
-## Padrões de Desenvolvimento
-
-### Padrão de Conversão: Model ↔ Entity ↔ DTO
-
-Cada entidade segue um fluxo padronizado de transformações:
-
-```
-Classes de Negócio          Classe de Persistência       Classes de API
-┌──────────────────┐        ┌──────────────────┐        ┌──────────────────┐
-│ Modelo de Domínio│ ←---→  │ TableEntity      │ ←---→  │ DTO              │
-│ (Exemplo:        │        │ (Exemplo:        │        │ (Exemplo:        │
-│ Paciente.cs)     │        │ PacienteEntity)  │        │ PacienteDto)     │
-└──────────────────┘        └──────────────────┘        └──────────────────┘
-      ↑                           ↑                           ↑
-      │                           │                           │
-      └─────────────────┬─────────┘                           │
-              Converter │                                      │
-              Bidi.     │                           AutoMapper Mapping
-              ↓         │                                      ↓
-    └───────────────────┘
+### 2.2 Descrição Detalhada de Cada Camada
+
+#### **Camada 1: API (MonitoramentoTerapeutico)**
+
+Responsável por receber requisições HTTP e retornar respostas.
+
+**Componentes:**
+- **Controllers/** - Endpoints REST (ex: `MetricasDesempenhoController`)
+- **Program.cs** - Configuração da aplicação e inicialização do servidor
+- **Startup.cs** - Registro de serviços, middleware, autenticação
+- **ApplicationSettings.cs** - Leitura de configurações do Azure Key Vault
+- **IocModule.cs** - Configuração de injeção de dependências com Autofac
+
+**Responsabilidades:**
+- Validar requisições HTTP
+- Invocar a camada de aplicação
+- Retornar respostas apropriadas (200, 400, 500, etc.)
+- Aplicar políticas de segurança e autenticação
+
+**Exemplo:**
+```csharp
+[Authorize(Policy = Policies.ClienteApiPolicy)]
+[HttpPost("metricas/criar")]
+public async Task<IActionResult> CriarMetricaDesempenho([FromBody] MetricaDesempenhoDto metrica)
+{
+    var resultado = await _service.CriarMetricaDesempenho(metrica);
+    return Ok(resultado);
+}
 ```
 
-**Exemplo Completo: Fluxo de Criar Paciente**
+---
 
-1. **JSON da Requisição → DTO**
-   ```json
-   POST /api/pacientes/criar
-   {
-     "nome": "João Silva",
-     "data_nascimento": "2015-06-10",
-     "diagnostico": "Autismo Leve"
-   }
-   ```
+#### **Camada 2: Application (MonitoramentoTerapeutico.Application)**
 
-2. **DTO → Modelo de Domínio** (AutoMapper)
-   ```csharp
-   PacienteDto → Paciente (Model)
-   // ApplicationProfile.cs define o mapeamento
-   ```
+Orquestra a lógica entre a API e o domínio. É o "intermediário" que converte requisições em operações de negócio.
 
-3. **Modelo de Domínio → Lógica de Negócio** (Domain Service)
-   ```csharp
-   PacientesAppService.CriarPaciente(dto)
-   → PacientesService.CriarPaciente(model)
-   → Validações de negócio, segurança
-   ```
+**Componentes:**
+- **AppServices/** - Serviços de aplicação (ex: `MetricasDesempenhoAppService`)
+- **DTOs/** - Data Transfer Objects (ex: `MetricaDesempenhoDto`)
+- **Interfaces/** - Contatos de aplicação
+- **ApplicationProfile.cs** - Mapeamentos AutoMapper DTO ↔ Model
 
-4. **Modelo de Domínio → TableEntity** (Converter Bidi)
-   ```csharp
-   Paciente (Model) → PacienteEntity
-   // PacienteEntityConverter faz a conversão
-   ```
+**Responsabilidades:**
+- Mapear DTOs para Modelos de domínio
+- Invocar serviços de negócio
+- Converter resultados em DTOs para retorno
 
-5. **TableEntity → Azure Table Storage**
-   ```csharp
-   PartitionKey = "Paciente"
-   RowKey = pacienteId (GUID)
-   // Armazenado como documento NoSQL
-   ```
+**Exemplo de Fluxo:**
+```
+POST /api/metricas/criar { dados JSON }
+    ↓
+MetricasDesempenhoController
+    ↓
+MetricasDesempenhoAppService.CriarMetricaDesempenho(dto)
+    ↓
+AutoMapper: MetricaDesempenhoDto → MetricaDesempenho (Domain)
+    ↓
+MetricasDesempenhoService (Domain)
+```
 
-6. **Resposta: Model → DTO → JSON**
-   ```json
-   {
-     "id": "550e8400-e29b-41d4-a716-446655440000",
-     "nome": "João Silva",
-     "data_nascimento": "2015-06-10",
-     "data_cadastro": "2026-03-18T10:30:00Z"
-   }
-   ```
+---
 
-### Padrão de PartitionKey e RowKey
+#### **Camada 3: Domain (MonitoramentoTerapeutico.Domain)**
 
-Azure Table Storage requer dois identificadores únicos por registro:
+O **coração da aplicação**. Contém toda a lógica de negócio e regras de validação.
 
-| Entidade | PartitionKey | RowKey | Propósito |
+**Componentes:**
+- **Models/** - Classes de domínio (ex: `MetricaDesempenho`, `Paciente`)
+- **Services/** - Lógica de negócio (ex: `MetricasDesempenhoService`)
+- **Interfaces/** - Contratos (ex: `IMetricasDesempenhoService`)
+
+**Responsabilidades:**
+- Validar regras de negócio
+- Executar operações complexas
+- Garantir integridade dos dados
+
+**Exemplo de Validação:**
+```csharp
+public async Task<string> CriarMetricaDesempenho(MetricaDesempenho metrica)
+{
+    if (metrica.Acertos > metrica.Oportunidades)
+        return "Erro - Acertos não podem ser maiores que oportunidades";
+    
+    // Delegar ao repositório
+    return await _repository.CriarMetricaDesempenhoAsync(metrica) 
+        ? null 
+        : "Erro ao criar métrica";
+}
+```
+
+---
+
+#### **Camada 4: Infra - Data Persistence (*.Infra.DataPersistence)**
+
+Responsável por **acesso aos dados** e comunicação com o banco de dados.
+
+**Componentes:**
+- **AzureTableStorage/** - Implementação de repositórios para Azure
+- **TableEntities/** - Entidades de banco de dados (ex: `MetricaDesempenhoEntity`)
+- **Converters/** - Conversão entre TableEntity ↔ Model de Domínio
+- **AzureTableDatabase.cs** - Abstração de banco de dados
+
+**Responsabilidades:**
+- Comunicar com Azure Table Storage
+- Converter dados entre formatos (Entity ↔ Model)
+- Gerenciar transações e consistência
+- Logar exceções
+
+**Exemplo:**
+```csharp
+public async Task<bool> CriarMetricaDesempenhoAsync(MetricaDesempenho metrica)
+{
+    var entity = _metricaConverter.Convert(metrica); // Model → Entity
+    await _database.InserirEntidadeAsync("MetricaDesempenho", entity);
+    return true;
+}
+```
+
+---
+
+## 3. Estrutura de Banco de Dados
+
+A aplicação usa **Azure Table Storage**, um serviço NoSQL baseado em chave-valor.
+
+### 3.1 Conceitos Fundamentais
+
+| Conceito | Descrição |
+|----------|-----------|
+| **Table** | Equivalente a uma "tabela" no SQL. Ex: `MetricaDesempenhoEntity` |
+| **PartitionKey** | Chave de partição (agrupamento). Otimiza query por intervalo |
+| **RowKey** | Chave de linha (ID único dentro da partição) |
+| **Entity** | Linha/registro com propriedades dinâmicas |
+
+**Nota:** PartitionKey + RowKey = Chave composta única
+
+### 3.2 Tabelas Principais
+
+#### **MetricaDesempenhoEntity**
+
+Armazena métricas de desempenho coletadas dos jogos.
+
+```
+PartitionKey: Id (ID único da métrica)
+RowKey:       PacienteId (ID do paciente)
+
+Propriedades:
+├── JogoId              string  - ID do jogo que gerou a métrica
+├── CategoriaHabilidade string  - Categoria da habilidade avaliada
+├── Acertos             int     - Quantidade de acertos
+├── Oportunidades       int     - Total de oportunidades
+├── DataRegistro        DateTime- Data/hora da métrica
+├── DuracaoSessao       int     - Duração em segundos
+└── NivelDificuldade    int     - Nível de dificuldade (1-5)
+```
+
+**Exemplo de Registro:**
+```json
+{
+  "PartitionKey": "550e8400-e29b-41d4-a716-446655440000",
+  "RowKey": "550e8400-e29b-41d4-a716-446655440001",
+  "JogoId": "jogo-memoria-01",
+  "CategoriaHabilidade": "Memória",
+  "Acertos": 8,
+  "Oportunidades": 10,
+  "DataRegistro": "2026-03-19T14:30:00Z",
+  "DuracaoSessao": 300,
+  "NivelDificuldade": 3
+}
+```
+
+---
+
+#### **PacienteEntity**
+
+Armazena informações dos pacientes em terapia.
+
+```
+Propriedades:
+├── Id                   string   - Identificador único
+├── TerapeutaId         string   - ID do terapeuta responsável
+├── Nome                string   - Nome completo
+├── DataNascimento      string   - Data de nascimento
+├── Diagnostico         string   - Diagnóstico/condição
+├── Observacoes         string   - Observações clínicas
+├── NomeUsuario         string   - Username para acesso ao jogo
+├── SenhaJogo           string   - Senha (hash) para jogo
+├── DataCadastro        DateTime - Data de criação
+└── Ativo               bool     - Status ativo/inativo
+```
+
+---
+
+#### **UsuarioEntity**
+
+Armazena usuários do sistema (Terapeutas, Administradores, etc.).
+
+```
+Propriedades:
+├── Id                      string   - Identificador único
+├── OrganizacaoId          string   - ID da organização
+├── Nome                    string   - Nome completo
+├── NomeUsuario             string   - Username
+├── Email                   string   - Email
+├── Tipo                    string   - ADMIN, TERAPEUTA, ASSISTENTE, CUIDADOR
+├── Senha                   string   - Senha (hash)
+├── DataCriacao             DateTime - Data de criação
+├── Ativo                   bool     - Status
+└── TerapeutaResponsavelId string   - ID do supervisor (se assistente)
+```
+
+---
+
+#### **MetaTerapeuticaEntity**
+
+Armazena metas/objetivos terapêuticos para cada paciente.
+
+```
+Propriedades:
+├── Id                  string   - Identificador da meta
+├── PacienteId         string   - ID do paciente
+├── Categoria          string   - Categoria da meta (ex: "Comunicação")
+├── HabilidadeId       string   - ID da habilidade associada
+├── Descricao          string   - Descrição da meta
+├── DataInicio         DateTime - Data de início
+├── DataConclusao      DateTime?- Data de conclusão (null = ativa)
+├── Objetivo           int      - Objetivo percentual (ex: 80)
+└── Progresso          int?     - Progresso atual (%)
+```
+
+---
+
+#### **HabilidadeEntity**
+
+Armazena habilidades terapêuticas que podem ser avaliadas.
+
+```
+Propriedades:
+├── Id          string - Identificador único
+├── Nome        string - Nome da habilidade (ex: "Seguir instruções")
+├── Descricao   string - Descrição detalhada
+├── Categoria   string - Categoria (ex: "Comunicação")
+└── Nivel       int    - Nível de complexidade (1-5)
+```
+
+---
+
+#### **OrganizacaoClienteEntity**
+
+Armazena credenciais de clientes externos (jogos) que enviam métricas.
+
+```
+Propriedades:
+├── Id                       string   - Identificador único
+├── Nome                     string   - Nome da organização/jogo
+├── ClientId                 string   - ID público (chave de API)
+├── ClientSecret             string   - Senha/token (hash)
+├── AdministradorPrincipalId string   - ID do admin responsável
+├── Ativo                    bool     - Status
+└── DataCriacao              DateTime - Data de criação
+```
+
+**Nota:** `ClientId` e `ClientSecret` são usados para autenticação OpenID Connect (jogos se conectando à API).
+
+---
+
+### 3.3 Padrão de PartitionKey e RowKey
+
+| Entidade | PartitionKey | RowKey | Finalidade |
 |----------|-------------|--------|-----------|
-| Usuario | "Usuario" | userId | Otimização de query por tipo |
-| Paciente | "Paciente" | pacienteId | Todos na mesma partição |
-| SessaoInterativa | "SessaoInterativa" | sessaoId | Todas as sessões agrupadas |
-| HabilidadeAvaliada | sessaoId | habilidadeAvaliadaId | ✅ Otimizado! Agrupa por sessão |
-| MetaTerapeutica | "MetaTerapeutica" | metaTerapeuticaId | Simples para queries gerais |
-| CuidadorPaciente | pacienteId | cuidadorPacienteId | ✅ Otimizado! Agrupa por paciente |
-
-**Dica:** Usar PartitionKey estrategicamente para agrupar dados que são frequentemente consultados juntos.
-
-### Injeção de Dependência (Autofac)
-
-Todas as dependências são registradas em `IocModule.cs`:
-
-```csharp
-// Exemplo
-builder.RegisterType<PacientesAppService>().As<IPacientesAppService>();
-builder.RegisterType<PacientesService>().As<IPacientesService>();
-builder.RegisterType<PacientesTableStorage>().As<IPacientesRepository>();
-builder.RegisterType<PacienteEntityConverter>().As<ITwoWayConverter<PacienteEntity, Paciente>>();
-```
-
-**Vantagem:** Inversão de controle permite fácil troca de implementações (ex: trocar repositório).
-
-### Autenticação com JWT
-
-O sistema usa JWT Bearer Tokens para autenticação e autorização:
-
-**Fluxo:**
-1. Login: `POST /api/auth/login` → Retorna JWT token
-2. Token inclui Claims com tipo de usuário e organização
-3. Controllers usam `[Authorize(Policy = "PolicyName")]` para validar
-
-**Policies Definidas:**
-- `UsuarioSitePolicy` - Usuários do site
-- `ClienteApiPolicy` - Clientes da API
-- `AdministradorPolicy` - Apenas administradores
-- `TerapeutaPolicy` - Terapeutas + Administradores
-- `ProfissionalTerapeuticoPolicy` - Assistentes, Terapeutas, Administradores
+| MetricaDesempenho | Id (da métrica) | PacienteId | Eficiência: buscar por paciente |
+| Paciente | TerapeutaId | Id | Agrupar por terapeuta |
+| Usuario | OrganizacaoId | Id | Agrupar por organização |
+| MetaTerapeutica | Id | PacienteId | Buscar metas por paciente |
+| Habilidade | Categoria | Id | Buscar por categoria |
 
 ---
 
-## Fluxo de Requisição
+## 4. Padrões e Convenções
 
-### Exemplo: GET /api/pacientes/{id}
+### 4.1 Padrão Model → DTO → Entity
 
-```
-1. HTTP Request entra no servidor
-   GET /api/pacientes/550e8400-e29b-41d4-a716-446655440000
-   Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
-
-2. ASP.NET Core Pipeline
-   ↓ (autenticação JWT valida token)
-   ↓ (routing direciona para PacientesController)
-
-3. PacientesController.ObterPacientePorId(id)
-   - Valida se o ID é válido
-   - Chama IPacientesAppService
-
-4. PacientesAppService.ObterPacientePorId(id)
-   - Converte id string → chamada de serviço
-   - Chama IPacientesService
-
-5. PacientesService.ObterPacientePorId(id)
-   - Valida regras de negócio
-   - Chama IPacientesRepository
-
-6. PacientesTableStorage.ObterPacientePorIdAsync(id)
-   - Query Azure Table Storage
-   - RetornaPacienteEntity
-
-7. PacienteEntityConverter.Convert(entity)
-   - Converte PacienteEntity → Paciente (Model)
-
-8. AutoMapper (volta)
-   - Converte Paciente → PacienteDto
-
-9. HTTP Response
-   {
-     "id": "550e8400-e29b-41d4-a716-446655440000",
-     "nome": "João Silva",
-     "data_nascimento": "2015-06-10",
-     "diagnostico": "Autismo Leve",
-     "data_cadastro": "2026-03-18T10:30:00Z",
-     "ativo": true
-   }
-```
-
-### Exemplo: POST /api/pacientes/criar
+Cada entidade segue um fluxo padronizado de transformação:
 
 ```
-1. HTTP Request
-   POST /api/pacientes/criar
-   Content-Type: application/json
-   Authorization: Bearer eyJ...
-   {
-     "nome": "Maria Santos",
-     "terapeuta_id": "550e8400-e29b-41d4-a716-446655440001",
-     "data_nascimento": "2016-01-15",
-     "diagnostico": "TDAH"
-   }
+┌─────────────────────────────────────────────────────────┐
+│  1. RECEBIMENTO (Frontend/Jogo)                         │
+│     POST /api/metricas/criar                            │
+│     Payload: { json com snake_case }                    │
+└────────────────────┬────────────────────────────────────┘
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│  2. CONTROLLER                                           │
+│     Valida se JSON é válido                             │
+│     Invoca AppService com DTO                           │
+└────────────────────┬────────────────────────────────────┘
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│  3. APP SERVICE                                         │
+│     Mapeia DTO → Model (using AutoMapper)               │
+│     Gera ID único (GUID)                                │
+│     Invoca Domain Service                               │
+└────────────────────┬────────────────────────────────────┘
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│  4. DOMAIN SERVICE                                      │
+│     Valida regras de negócio                            │
+│     Verifica integridade de dados                       │
+│     Retorna OK ou erro                                  │
+└────────────────────┬────────────────────────────────────┘
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│  5. REPOSITORY (Infra)                                  │
+│     Mapeia Model → Entity (TwoWayConverter)              │
+│     Insere em Azure Table Storage                       │
+└────────────────────┬────────────────────────────────────┘
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│  6. RESPOSTA                                             │
+│     Retorna DTO no response (200 OK ou 400 erro)        │
+└─────────────────────────────────────────────────────────┘
+```
 
-2. Binding & Validação
-   - System.Text.Json deserializa JSON → PacienteDto
-   - [FromBody] valida modelo
+### 4.2 Convenções de Nomenclatura
 
-3. PacientesController.CriarPaciente(dto)
-   - Valida se dto não é nulo
-   - Se validação falha: return BadRequest
-   - Se sucesso: chama appService
+| Elemento | Padrão | Exemplo |
+|----------|--------|---------|
+| Nome de Classes | PascalCase | `MetricaDesempenho`, `HabilidadesAppService` |
+| Nomes de Propriedades (C#) | PascalCase | `PacienteId`, `DataRegistro` |
+| Nomes de Propriedades (JSON) | snake_case | `paciente_id`, `data_registro` |
+| Nome de Tabelas | Entity com sufixo "Entity" | `MetricaDesempenhoEntity` |
+| Nome de Interfaces | Prefixo I | `IMetricasDesempenhoService` |
+| Nome de Repositórios | Sufixo TableStorage | `MetricasDesempenhoTableStorage` |
+| Nome de DTOs | Sufixo Dto | `MetricaDesempenhoDto` |
 
-4. PacientesAppService.CriarPaciente(dto)
-   - AutoMapper: dto → Paciente (Model)
-   - Gera Id (GUID)
-   - Gera DataCadastro = DateTime.UtcNow
-   - Ativo = true
-   - Gera SenhaJogo hasheada
+### 4.3 Conversão JSON com JsonPropertyName
 
-5. PacientesService.CriarPaciente(model)
-   - Validações de negócio
-   - Verifica se Terapeuta existe
-   - Chama Repository
+A API usa `System.Text.Json` com ajuste de casos. DTOs mapeiam automaticamente:
 
-6. PacientesTableStorage.CriarPacienteAsync(model)
-   - PacienteEntityConverter: Paciente (Model) → PacienteEntity
-   - AzureTableDatabase.InserirEntidadeAsync()
-   - Conecta Azure Table Storage e insere
+```csharp
+public class MetricaDesempenhoDto
+{
+    [JsonPropertyName("paciente_id")]
+    public string PacienteId { get; set; }
+    
+    [JsonPropertyName("jogo_id")]
+    public string JogoId { get; set; }
+}
+```
 
-7. Resposta
-   - HTTP 200 OK
-   - JSON com PacienteDto criada
+**Recebimento:**
+```json
+POST /api/metricas/criar
+{
+  "paciente_id": "123",
+  "jogo_id": "jogo-01"
+}
+```
+
+**Resposta:**
+```json
+{
+  "paciente_id": "123",
+  "jogo_id": "jogo-01"
+}
+```
+
+### 4.4 AutoMapper ReverseMap
+
+Mapeamentos bidirecionais:
+
+```csharp
+// Em ApplicationProfile.cs
+CreateMap<MetricaDesempenho, MetricaDesempenhoDto>().ReverseMap();
+// Permite: DTO → Model E Model → DTO automaticamente
 ```
 
 ---
 
-## Banco de Dados
+## 5. Autenticação e Autorização
 
-### Azure Table Storage
+### 5.1 Dois Tipos de Autenticação
 
-O sistema utiliza **Azure Table Storage** (não SQL tradicional), um serviço NoSQL escalável da Microsoft.
+| Tipo | Quem | Como | Uso |
+|------|------|------|-----|
+| **Usuário Site** | Terapeutas, Administradores | Username + Senha → JWT | Acessar dashboard web |
+| **Cliente API** | Jogos (aplicações externas) | ClientId + ClientSecret → JWT | Enviar métricas |
 
-**Características:**
-- Armazenamento em chave-valor (PartitionKey + RowKey)
-- Sem schema rígido
-- Escalável horizontalmente
-- Baixo custo
-
-**Estrutura de Dados:**
+### 5.2 Fluxo de Autenticação de Usuário
 
 ```
-Tabela: SomeTable (ex: Paciente)
-┌─────────────┬──────────┬─────────────────────────────┐
-│PartitionKey│  RowKey  │        Propriedades         │
-├─────────────┼──────────┼─────────────────────────────┤
-│  "Paciente" │ GUID-001 │ Nome, DataNasc, ativo, etc  │
-│  "Paciente" │ GUID-002 │ Nome, DataNasc, ativo, etc  │
-│  "Paciente" │ GUID-003 │ Nome, DataNasc, ativo, etc  │
-└─────────────┴──────────┴─────────────────────────────┘
+1. Usuário entra login/senha
+   POST /api/auth/login
+   { "nomeUsuario": "terapeuta01", "senha": "hash123" }
+
+2. Controller chama AuthAppService
+   ↓
+3. AuthService valida credenciais
+   - Busca usuário no banco
+   - Compara senha (hash)
+   ↓
+4. Se válido, gera JWT token
+   - Inclui claims: nome, tipo, organização
+   - Token expira em X minutos
+   
+5. Retorna token ao frontend
+   Response: { "token": "eyJhbGc..." }
+
+6. Frontend armazena token (localStorage)
+
+7. Todas as requisições incluem:
+   Authorization: Bearer eyJhbGc...
 ```
 
-**Conexão:**
+### 5.3 Fluxo de Autenticação de Cliente Externo (Jogo)
+
+```
+1. Jogo se autentica (background, sem usuário)
+   POST /api/auth/autenticar-cliente
+   { "clientId": "jogo-memoria-01", "clientSecret": "abc123hash" }
+
+2. AuthService busca OrganizacaoCliente no banco
+   - Valida ClientId existe
+   - Compara ClientSecret
+   ↓
+3. Se válido, gera JWT token
+   - Inclui claim: group = "CLIENTE"
+   - Token expira em X minutos
+
+4. Jogo recebe token
+
+5. Jogo envia métricas com token:
+   POST /api/metricas/criar
+   Authorization: Bearer eyJhbGc...
+   { "paciente_id": "123", ... }
+```
+
+### 5.4 Políticas de Autorização
+
+Definidas em `Startup.cs`, controlam acesso aos endpoints:
+
 ```csharp
-// Em Startup.cs/IocModule.cs
-var connectionString = config["AzureTableStorageConnectionString"];
-var tableClient = new TableServiceClient(connectionString);
+services.AddAuthorizationBuilder()
+    .AddPolicy("usuario-site-policy", policy =>
+        policy.RequireClaim("group", "USUARIO"))
+    
+    .AddPolicy("cliente-api-policy", policy =>
+        policy.RequireClaim("group", "CLIENTE"))
+    
+    .AddPolicy("terapeuta-policy", policy =>
+        policy.RequireClaim("group", "USUARIO")
+               .RequireClaim(ClaimTypes.Role, "TERAPEUTA", "ADMIN"))
 ```
 
-**Operações Principais:**
-- `InserirEntidadeAsync(table, entity)` - INSERT
-- `AtualizarEntidadeAsync(table, entity)` - UPDATE
-- `DeletarEntidadeAsync(table, partitionKey, rowKey)` - DELETE
-- `ObterEntidadesAsync(table, filterExpression)` - SELECT/WHERE
+**Aplicação nos Controllers:**
 
-**Exemplo de Query:**
 ```csharp
-// Buscar todas sessões de um paciente
-var filter = TableClient.CreateQueryFilter($"PacienteId eq '{pacienteId}'");
-var entities = await tableClient.QueryAsync<SessaoInterativaEntity>(filter).ToListAsync();
+[Authorize(Policy = Policies.ClienteApiPolicy)]
+[HttpPost("criar")]
+public async Task<IActionResult> CriarMetricaDesempenho(...)
+{
+    // Apenas clientes (jogos) podem chamar
+}
+
+[Authorize(Policy = Policies.TerapeutaPolicy)]
+[HttpGet("relatorio")]
+public async Task<IActionResult> GerarRelatorio(...)
+{
+    // Apenas terapeutas e admins podem chamar
+}
 ```
 
-### Configuração de Tabelas
+### 5.5 Claims e Roles
 
-Uma tabela separada é criada/usada para cada tipo de entidade:
+**JWT Token Decodificado (Exemplo):**
 
-| Tabela | Conteúdo |
-|--------|----------|
-| `Usuario` | Todos os usuários |
-| `Paciente` | Todos os pacientes |
-| `SessaoInterativa` | Todas as sessões |
-| `HabilidadeAvaliada` | Todas as avaliações |
-| `MetaTerapeutica` | Todas as metas |
-| `MetricaDesempenho` | Todas as métricas |
-| `OrganizacaoCliente` | Organizações |
-| `CuidadorPaciente` | Relações cuidador-paciente |
-| `Habilidade` | Catálogo de habilidades |
-| `NivelDificuldade` | Níveis de dificuldade |
+```json
+{
+  "sub": "550e8400-e29b-41d4-a716-446655440000",
+  "group": "USUARIO",
+  "role": "TERAPEUTA",
+  "nome": "Dra. Maria",
+  "organizacao_id": "org-123",
+  "exp": 1710946800,
+  "iat": 1710860400
+}
+```
+
+| Claim | Significado |
+|-------|-----------|
+| `sub` | Subject - ID do usuário |
+| `group` | Tipo de acesso: USUARIO (site) ou CLIENTE (API) |
+| `role` | Papel: ADMIN, TERAPEUTA, ASSISTENTE, CUIDADOR |
+| `exp` | Expiration - Timestamp de expiração |
 
 ---
 
-## Autenticação e Autorização
+## 6. Fluxo de Dados de Métricas dos Jogos
 
-### JWT Bearer Token
+Este é o **fluxo mais importante** para entender como os dados dos jogos são coletados e processados.
 
-O sistema implementa autenticação stateless usando JWT:
+### 6.1 Visão Geral do Fluxo
 
-**Campos do Token:**
-```csharp
-Claims:
-- Issuer (iss): Backend URL
-- Audience (aud): Nome da aplicação
-- Subject (sub): Identificador do usuário
-- Expiration (exp): Tempo de expiração
-- Custom Claims:
-  - GrupoClaimName: Type de grupo (Usuario, Cliente)
-  - Role: Tipo de usuário (Administrador, Terapeuta, etc)
+```
+┌──────────────────────┐
+│  JOGO INTERATIVO     │  Paciente jogando
+│ (Cliente Externo)    │  Coletando dados
+└──────────┬───────────┘
+           │
+           │ 1. Jogo autentica-se
+           │ POST /api/auth/autenticar-cliente
+           │ { clientId, clientSecret }
+           ↓
+┌──────────────────────────────────────┐
+│ BACKEND - CAMADA API                 │
+│ Verifica credenciais do jogo         │
+└──────────┬───────────────────────────┘
+           │
+           │ 2. Retorna JWT token
+           │ { token: "eyJhbGc..." }
+           ↓
+┌──────────────────────────────────────┐
+│ JOGO - Com token válido              │
+│ Aguarda fim da sessão do paciente    │
+└──────────┬───────────────────────────┘
+           │
+           │ 3. Envia métricas da sessão
+           │ POST /api/metricas/criar
+           │ Authorization: Bearer ...
+           │ Body: { paciente_id, jogo_id, 
+           │         acertos, oportunidades, ... }
+           ↓
+┌──────────────────────────────────────┐
+│ BACKEND - CAMADA API                 │
+│ MetricasDesempenhoController.criar() │
+└──────────┬───────────────────────────┘
+           │ 4. Valida autorização (ClienteApiPolicy)
+           │ 5. Valida JSON da métrica
+           ↓
+┌──────────────────────────────────────┐
+│ CAMADA APPLICATION                   │
+│ MetricasDesempenhoAppService         │
+│ - Mapeia DTO → Model                 │
+│ - Gera GUID único                    │
+│ - Invoca domain service              │
+└──────────┬───────────────────────────┘
+           │
+           ↓
+┌──────────────────────────────────────┐
+│ CAMADA DOMAIN                        │
+│ MetricasDesempenhoService            │
+│ - Valida: pacienteId não vazio       │
+│ - Valida: acertos ≤ oportunidades    │
+│ - Valida: duracao > 0                │
+│ - Valida: nível dificuldade válido   │
+└──────────┬───────────────────────────┘
+           │
+           ↓
+┌──────────────────────────────────────┐
+│ CAMADA INFRA                         │
+│ MetricasDesempenhoTableStorage       │
+│ - Converte Model → Entity            │
+│ - Insere em Azure Table Storage      │
+└──────────┬───────────────────────────┘
+           │
+           ↓
+┌──────────────────────────────────────┐
+│ AZURE TABLE STORAGE                  │
+│ Métrica armazenada com sucesso       │
+└──────────┬───────────────────────────┘
+           │
+           │ Resposta: 200 OK
+           │ { DTO da métrica criada }
+           ↓
+┌──────────────────────────────────────┐
+│ JOGO                                 │
+│ Recebe confirmação e segue sua vida  │
+└──────────────────────────────────────┘
 ```
 
-**Login:**
+### 6.2 Detalhes de Cada Etapa
+
+#### **Etapa 1: Autenticação do Jogo**
+
+```http
+POST https://api.monitoramentoterapeutico.com/api/auth/autenticar-cliente
+Content-Type: application/json
+
+{
+  "clientId": "jogo-memoria-01",
+  "clientSecret": "hash_da_senha_criptografada"
+}
 ```
-POST /api/auth/login
-Body: { "email": "terapeuta@email.com", "senha": "senha123" }
-Response: 
+
+**O que Acontece no Backend:**
+1. Controller `AuthController.AutenticarCliente()` recebe requisição
+2. Chama `AuthAppService.AutenticarCliente()`
+3. AuthService busca no banco: 
+   ```csharp
+   var org = await _organizacaoClienteService
+       .BuscarOrganizacaoPorClientId("jogo-memoria-01");
+   ```
+4. Valida se `ClientSecret` matches
+5. Se OK, gera JWT com `group: "CLIENTE"`
+
+**Resposta:**
+```json
 {
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "expiresIn": 3600  // segundos
+  "expiresIn": 3600
 }
 ```
 
-**Uso do Token:**
-```
-GET /api/pacientes
+---
+
+#### **Etapa 2-3: Envio de Métricas**
+
+```http
+POST https://api.monitoramentoterapeutico.com/api/metricas/criar
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
-```
+Content-Type: application/json
 
-### Policies de Autorização
-
-```csharp
-// UsuarioSitePolicy - Qualquer usuário autenticado do site
-policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
-
-// AdministradorPolicy - Apenas ADMINISTRADOR
-policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
-       .RequireClaim(ClaimTypes.Role, TipoUsuario.Administrador)
-
-// TerapeutaPolicy - TERAPEUTA ou ADMINISTRADOR
-policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
-       .RequireClaim(ClaimTypes.Role, TipoUsuario.Terapeuta, TipoUsuario.Administrador)
-
-// ProfissionalTerapeuticoPolicy - ASSISTENTE, TERAPEUTA ou ADMINISTRADOR
-policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
-       .RequireClaim(ClaimTypes.Role, 
-           TipoUsuario.Assistente, 
-           TipoUsuario.Terapeuta, 
-           TipoUsuario.Administrador)
-```
-
-### Uso em Controllers
-
-```csharp
-[Authorize(Policy = Policies.TerapeutaPolicy)]
-[HttpPost("criar")]
-public async Task<IActionResult> CriarPaciente([FromBody] PacienteDto paciente)
 {
-    // Apenas terapeutas e administradores podem chamar este endpoint
+  "paciente_id": "550e8400-e29b-41d4-a716-446655440001",
+  "jogo_id": "jogo-memoria-01",
+  "categoria_habilidade": "Memória de Trabalho",
+  "acertos": 8,
+  "oportunidades": 10,
+  "data_registro": "2026-03-19T14:30:00Z",
+  "duracao_sessao": 300,
+  "nivel_dificuldade": 3
+}
+```
+
+**Campo por Campo:**
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|-----------|-----------|
+| `paciente_id` | string (UUID) | ✅ | ID do paciente que jogou |
+| `jogo_id` | string | ✅ | ID único do jogo |
+| `categoria_habilidade` | string | ✅ | Qual habilidade foi avaliada |
+| `acertos` | int | ✅ | Quantas questões acertou |
+| `oportunidades` | int | ✅ | Total de questões |
+| `data_registro` | datetime | ✅ | Quando terminou a sessão |
+| `duracao_sessao` | int | ✅ | Duração em segundos |
+| `nivel_dificuldade` | int (1-5) | ✅ | Nível do desafio |
+
+---
+
+#### **Etapa 4-5: Processamento no Backend**
+
+**MetricasDesempenhoController:**
+```csharp
+[Authorize(Policy = Policies.ClienteApiPolicy)]  // ← Verifica se é cliente
+[HttpPost("criar")]
+public async Task<IActionResult> CriarMetricaDesempenho(
+    [FromBody] MetricaDesempenhoDto metrica)
+{
+    if (metrica == null)
+        return BadRequest("Métrica obrigatória");
+    
+    try
+    {
+        // Invoca aplicação
+        var resultado = await _metricasDesempenhoAppService
+            .CriarMetricaDesempenho(metrica);
+        
+        if (string.IsNullOrEmpty(resultado))
+            return Ok(metrica);  // ✅ Sucesso
+        else
+            return BadRequest(resultado);  // ❌ Erro de negócio
+    }
+    catch (Exception ex)
+    {
+        return BadRequest(ex.Message);  // ❌ Erro à exceção
+    }
+}
+```
+
+**MetricasDesempenhoAppService:**
+```csharp
+public async Task<string> CriarMetricaDesempenho(MetricaDesempenhoDto metricaDto)
+{
+    // Mapea DTO → Model de domínio
+    var metrica = _mapper.Map<MetricaDesempenho>(metricaDto);
+    
+    // Gera ID único se não tiver
+    metrica.Id = Guid.NewGuid().ToString();
+    
+    // Delega ao domain service
+    return await _service.CriarMetricaDesempenho(metrica);
+}
+```
+
+**MetricasDesempenhoService (Domain):**
+```csharp
+public async Task<string> CriarMetricaDesempenho(MetricaDesempenho metrica)
+{
+    // Validações de regra de negócio
+    if (string.IsNullOrWhiteSpace(metrica.PacienteId))
+        return "Erro - PacienteId obrigatório";
+    
+    if (metrica.Acertos > metrica.Oportunidades)
+        return "Erro - Acertos não podem > oportunidades";
+    
+    if (metrica.DuracaoSessao < 0)
+        return "Erro - Duração não pode ser negativa";
+    
+    // ✅ Validações OK, insere no banco
+    return await _repository.CriarMetricaDesempenhoAsync(metrica) 
+        ? null 
+        : "Erro ao criar métrica";
+}
+```
+
+**MetricasDesempenhoTableStorage (Repository):**
+```csharp
+public async Task<bool> CriarMetricaDesempenhoAsync(
+    MetricaDesempenho metrica)
+{
+    try
+    {
+        // Converte Model → Entity (estrutura de BD)
+        var entity = _metricaConverter.Convert(metrica);
+        
+        // Insere em Azure Table Storage
+        await _database.InserirEntidadeAsync(
+            nameof(MetricaDesempenhoEntity), 
+            entity);
+        
+        return true;  // ✅ Sucesso
+    }
+    catch (Exception ex)
+    {
+        // Log para diagnosticar
+        _logger.RegistrarException(ex, new Dictionary<string, string>
+        {
+            { "Método", "CriarMetricaDesempenhoAsync" },
+            { "Métrica", JsonSerializer.Serialize(metrica) }
+        });
+        throw;  // Propaga erro
+    }
 }
 ```
 
 ---
 
-## Estrutura de Projetos .NET
+#### **Etapa 6: Armazenamento no Banco**
 
-### Projeto 1: MonitoramentoTerapeutico (API)
+A métrica é inserida como nova linha em `MetricaDesempenhoEntity`:
 
-**Responsabilidade:** Ponto de entrada da aplicação, controllers, autenticação.
-
-**Arquivos Principais:**
-- `Program.cs` - Configuração do builder da aplicação
-- `Startup.cs` - Registro de serviços e configuração do pipeline HTTP
-- `IocModule.cs` - Configuração do Autofac (Injeção de Dependência)
-- `ApplicationSettings.cs` - Carregamento de configurações
-- `Controllers/` - Endpoints REST (AuthController, PacientesController, etc)
-- `appsettings*.json` - Configurações por ambiente
-
-**Dependências:**
-- Autofac (IoC Container)
-- Azure.Identity (Acesso a Key Vault)
-- Azure.Extensions.AspNetCore.Configuration.Secrets
-- Microsoft.AspNetCore.Authentication.JwtBearer
-- Swashbuckle.AspNetCore (Swagger)
-- Microsoft.ApplicationInsights.AspNetCore
-
----
-
-### Projeto 2: MonitoramentoTerapeutico.Application
-
-**Responsabilidade:** Camada de aplicação, DTOs, AppServices.
-
-**Estrutura:**
-```
-├── ApplicationProfile.cs           # AutoMapper Profiles
-├── AuthAppService.cs               # Serviço de autenticação
-├── PacientesAppService.cs          # CRUD de pacientes
-├── HabilidadesAppService.cs        # CRUD de habilidades
-├── SessaoInterativaAppService.cs   # CRUD de sessões
-├── MetasTerapeuticasAppService.cs  # CRUD de metas
-├── MetricasDesempenhoAppService.cs # CRUD de métricas
-├── UsuariosAppService.cs           # CRUD de usuários
-├── OrganizacaoClienteAppService.cs # CRUD de organizações
-├── DTOs/
-│   ├── PacienteDto.cs
-│   ├── SessaoInterativaDto.cs
-│   ├── HabilidadeAvaliadaDto.cs
-│   ├── MetaTerapeuticaDto.cs
-│   ├── MetricaDesempenhoDto.cs
-│   └── ... (um DTO por entidade principal)
-└── Interfaces/
-    ├── IPacientesAppService.cs
-    ├── IHabilidadesAppService.cs
-    └── ... (uma interface por AppService)
-```
-
-**Padrão:**
-- Uma `AppService` por entidade principal
-- Uma `Interface` correspondente
-- Uma ou mais `DTO` para transferência de dados
-- AutoMapper profiles para mapeamento
-
----
-
-### Projeto 3: MonitoramentoTerapeutico.Domain
-
-**Responsabilidade:** Lógica de negócio, modelos de domínio, interfaces de repositório.
-
-**Estrutura:**
-```
-├── AuthService.cs                  # Lógica de autenticação
-├── PacientesService.cs             # Lógica de gestão de pacientes
-├── HabilidadesService.cs           # Lógica de habilidades
-├── SessaoInterativaService.cs      # Lógica de sessões
-├── ... (um Service por entidade)
-├── Models/
-│   ├── Paciente.cs
-│   ├── Habilidade.cs
-│   ├── SessaoInterativa.cs
-│   ├── HabilidadeAvaliada.cs
-│   └── ... (um Model por entidade)
-├── Interfaces/
-│   ├── IPacientesService.cs
-│   ├── IHabilidadesService.cs
-│   └── Repositores/
-│       ├── IPacientesRepository.cs
-│       ├── IHabilidadesRepository.cs
-│       └── ... (uma interface por repositório)
-```
-
-**Padrão:**
-- Um `Service` por entidade (contém lógica)
-- Um `Model` por entidade (estrutura de dados + validações)
-- Uma `Interface` por Service e Repository
-
----
-
-### Projeto 4: MonitoramentoTerapeutico.Infra.DataPersistence
-
-**Responsabilidade:** Acesso a dados, mapeamento para Azure Table Storage.
-
-**Estrutura:**
-```
-├── AzureTableStorage/
-│   ├── Interfaces/
-│   │   ├── IAzureTableDatabase.cs
-│   │   ├── IAzureTableFactory.cs
-│   │   └── ITwoWayConverter.cs
-│   ├── AzureTableFactory.cs        # Factory para connections
-│   ├── AzureTableDatabase.cs       # Operações CRUD genéricas
-│   ├── PacientesTableStorage.cs    # Repositório de Pacientes
-│   ├── ... (um TableStorage por entidade)
-│   ├── TableEntities/
-│   │   ├── PacienteEntity.cs
-│   │   ├── SessaoInterativaEntity.cs
-│   │   └── ... (uma Entity por tabela)
-│   └── Converters/
-│       ├── PacienteEntityConverter.cs
-│       └── ... (um Converter por Entity-Model)
-```
-
-**Padrão:**
-- Uma `TableStorage` classe (repositório) por entidade
-- Uma `TableEntity` por tabela do banco
-- Um `Converter` bidirecional por Entity-Model
-
----
-
-### Projeto 5: MonitoramentoTerapeutico.Shared
-
-**Responsabilidade:** Utilidades, constantes, logging compartilhado.
-
-**Conteúdo:**
-```
-├── AppConstants.cs                 # Políticas, tipos de usuário, audiência
-├── ApplicationInsightsLogger.cs    # Logger centralizado
-├── Interfaces/
-│   ├── IApplicationSettings.cs
-│   ├── IApplicationLogger.cs
-│   └── ITwoWayConverter.cs
-├── Utilities/
-│   ├── HashUtils.cs                # Geração de hash SHA-256
-│   ├── DateUtils.cs                # Formatação de datas
-│   └── ...
+```json
+{
+  "PartitionKey": "550e8400-uuid-da-metrica",
+  "RowKey": "550e8400-id-do-paciente",
+  "JogoId": "jogo-memoria-01",
+  "CategoriaHabilidade": "Memória de Trabalho",
+  "Acertos": 8,
+  "Oportunidades": 10,
+  "DataRegistro": "2026-03-19T14:30:00.0000000Z",
+  "DuracaoSessao": 300,
+  "NivelDificuldade": 3,
+  "Timestamp": "2026-03-19T15:45:22.1234567Z",
+  "ETag": "W/\"datetime'2026-03-19T15:45:22.1234567Z'\""
+}
 ```
 
 ---
 
-## Resumo: Fluxo End-to-End
+### 6.3 Como as Métricas são Exibidas no Frontend
 
-Para entender como tudo funciona junto, siga este exemplo:
+Uma vez armazenadas, as métricas podem ser consultadas:
 
-**Criar um Paciente:**
+#### **1. Listar Métricas de um Paciente**
 
+```http
+GET https://api.monitoramentoterapeutico.com/api/metricas/listar?pacienteId=550e8400-id-do-paciente
+Authorization: Bearer eyJhbGc... (token de terapeuta)
 ```
-1. POST /api/pacientes/criar
-   ↓
-2. [Authorize(Policy = "ProfissionalTerapeuticoPolicy")]
-   → Valida JWT, verifica Claims
-   ↓
-3. PacientesController.CriarPaciente(dto)
-   → Valida ModelState
-   ↓
-4. PacientesAppService.CriarPaciente(dto)
-   → AutoMapper dto → Paciente
-   → Prepara dados (Id, DataCadastro, etc)
-   ↓
-5. PacientesService.CriarPaciente(model)
-   → Valida regras de negócio
-   → Verifica se terapeuta existe
-   ↓
-6. PacientesTableStorage.CriarPacienteAsync(model)
-   → PacienteEntityConverter: Paciente → PacienteEntity
-   → AzureTableDatabase.InserirEntidadeAsync()
-   ↓
-7. Azure Table Storage
-   → INSERT em tabela "Paciente"
-   → PartitionKey = "Paciente", RowKey = pacienteId
-   ↓
-8. Response 200 OK
-   {
-     "id": "new-guid",
-     "nome": "João Silva",
-     ...
-   }
+
+**Fluxo:**
+1. Controller valida `pacienteId`
+2. AppService invoca domain service
+3. Domain service valida (terapeuta pode ver paciente?)
+4. Repository busca todas as métricas:
+   ```csharp
+   // Query: "RowKey == pacienteId"
+   var metricas = await _database.BuscarTodasEntidadesAsync<MetricaDesempenhoEntity>(
+       nameof(MetricaDesempenhoEntity),
+       m => m.RowKey == pacienteId
+   );
+   ```
+5. Mapeia Entities → DTOs
+6. Retorna ao frontend
+
+**Resposta:**
+```json
+[
+  {
+    "id": "550e8400-uuid-1",
+    "paciente_id": "550e8400-id-do-paciente",
+    "jogo_id": "jogo-memoria-01",
+    "categoria_habilidade": "Memória",
+    "acertos": 8,
+    "oportunidades": 10,
+    "data_registro": "2026-03-19T14:30:00Z",
+    "duracao_sessao": 300,
+    "nivel_dificuldade": 3
+  },
+  {
+    "id": "550e8400-uuid-2",
+    "paciente_id": "550e8400-id-do-paciente",
+    "jogo_id": "jogo-memoria-01",
+    "categoria_habilidade": "Memória",
+    "acertos": 9,
+    "oportunidades": 10,
+    "data_registro": "2026-03-19T15:00:00Z",
+    "duracao_sessao": 280,
+    "nivel_dificuldade": 4
+  }
+]
+```
+
+#### **2. Frontend Processa e Exibe**
+
+O frontend (React/TypeScript) recebe as métricas e:
+- Cria gráficos de evolução (acertos ao longo do tempo)
+- Calcula percentuais (8/10 = 80%)
+- Agrupa por categoria/dificuldade
+- Exibe em dashboard do terapeuta
+
+---
+
+## 7. Modelos de Domínio Principais
+
+### 7.1 MetricaDesempenho
+
+```csharp
+public class MetricaDesempenho
+{
+    public string Id { get; set; }                 // UUID único
+    public string PacienteId { get; set; }         // FK → Paciente
+    public string JogoId { get; set; }             // ID do jogo origem
+    public string CategoriaHabilidade { get; set; }// Ex: "Memória"
+    public int Acertos { get; set; }               // Quantidade acertos
+    public int Oportunidades { get; set; }         // Total tentativas
+    public DateTime DataRegistro { get; set; }     // Timestamp
+    public int DuracaoSessao { get; set; }         // Segundos
+    public int NivelDificuldade { get; set; }      // 1-5
+}
 ```
 
 ---
 
-## Pontos-Chave para Novos Desenvolvedores
+### 7.2 Paciente
 
-1. **Clean Architecture:** Sempre respeite as camadas. Não coloque lógica de persistência nos controllers.
-
-2. **DTOs vs Models:** DTOs para API (JSON), Models para domínio (lógica).
-
-3. **Converters:** Sempre converter bidireccionalmente entre TableEntity ↔ Model.
-
-4. **Autorização:** Verifique sempre a Policy apropriada no controller.
-
-5. **PartitionKey/RowKey:** Pense em como os dados serão consultados ao escolher a partição.
-
-6. **AutoMapper:** Use ReverseMap para evitar duplicação de mapeamentos.
-
-7. **Versionamento:** API segue `/api/v1/...` (preparado para v2, v3, etc).
-
-8. **Logging:** Use IApplicationLogger para toda exceção importante.
-
-9. **Validação:** Valide nos 3 níveis:
-   - DTO (ModelState no controller)
-   - Service (regras de negócio)
-   - Repository (restrições de dados)
-
-10. **Async/Await:** Todo acesso a I/O (banco, rede) deve ser assíncrono.
+```csharp
+public class Paciente
+{
+    public string Id { get; set; }                 // UUID
+    public string TerapeutaId { get; set; }        // FK → Usuario terapeuta
+    public string Nome { get; set; }               // Nome completo
+    public string DataNascimento { get; set; }     // Data em string
+    public string Diagnostico { get; set; }        // Diagnóstico clínico
+    public string Observacoes { get; set; }        // Notas adicionais
+    public string NomeUsuario { get; set; }        // Username para jogo
+    public string SenhaJogo { get; set; }           // Hash da senha
+    public DateTime DataCadastro { get; set; }     // Criação
+    public bool Ativo { get; set; }                // Status
+}
+```
 
 ---
+
+### 7.3 Usuario
+
+```csharp
+public class Usuario
+{
+    public string Id { get; set; }                      // UUID
+    public string OrganizacaoId { get; set; }          // FK → Org
+    public string Nome { get; set; }                    // Nome
+    public string NomeUsuario { get; set; }             // Username site
+    public string Email { get; set; }                   // Email
+    public string Tipo { get; set; }                    // ADMIN, TERAPEUTA, etc
+    public string Senha { get; set; }                   // Hash
+    public DateTime DataCriacao { get; set; }           // Criação
+    public bool Ativo { get; set; }                     // Status
+    public string TerapeutaResponsavelId { get; set; }  // FK (se assistente)
+}
+```
+
+---
+
+### 7.4 MetaTerapeutica
+
+```csharp
+public class MetaTerapeutica
+{
+    public string Id { get; set; }             // UUID
+    public string PacienteId { get; set; }     // FK → Paciente
+    public string Categoria { get; set; }      // Ex: "Comunicação"
+    public string HabilidadeId { get; set; }   // FK → Habilidade
+    public string Descricao { get; set; }      // Descrição
+    public DateTime DataInicio { get; set; }   // Início
+    public DateTime? DataConclusao { get; set; }// Conclusão (nullable)
+    public int Objetivo { get; set; }          // Objetivo %
+    public int? Progresso { get; set; }        // Progresso atual %
+}
+```
+
+---
+
+### 7.5 Habilidade
+
+```csharp
+public class Habilidade
+{
+    public string Id { get; set; }         // UUID
+    public string Nome { get; set; }       // "Seguir instruções"
+    public string Descricao { get; set; }  // Detalhes
+    public string Categoria { get; set; }  // "Comunicação"
+    public int Nivel { get; set; }         // 1-5
+}
+```
+
+---
+
+### 7.6 OrganizacaoCliente
+
+```csharp
+public class OrganizacaoCliente
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString();
+    public string Nome { get; set; }                    // Ex: "Jogo Memória"
+    public string ClientId { get; set; }               // Chave pública
+    public string ClientSecret { get; set; }           // Chave privada (hash)
+    public string AdministradorPrincipalId { get; set; }// FK → Usuario
+    public bool Ativo { get; set; } = true;
+    public DateTime DataCriacao { get; set; } = DateTime.UtcNow;
+}
+```
+
+---
+
+## 8. Endpoints da API
+
+### 8.1 Autenticação
+
+| Método | Endpoint | Autenticação | Descrição |
+|--------|----------|-------------|-----------|
+| POST | `/api/auth/login` | ❌ Nenhuma | Usuário faz login com username/senha |
+| POST | `/api/auth/autenticar-cliente` | ❌ Nenhuma | Jogo se autentica com ClientId/Secret |
+| PUT | `/api/auth/alterar-senha` | ✅ JWT (Usuário) | Usuário altera sua senha |
+| PUT | `/api/auth/alterar-senha-paciente` | ✅ JWT (Paciente) | Paciente altera senha do jogo |
+
+---
+
+### 8.2 Métricas de Desempenho
+
+| Método | Endpoint | Autorização | Descrição |
+|--------|----------|------------|-----------|
+| POST | `/api/metricas/criar` | Cliente API | Jogo envia nova métrica |
+| GET | `/api/metricas/listar` | Usuário Site | Terapeuta lista métricas por paciente |
+
+**Exemplo: Criar Métrica (do Jogo)**
+```http
+POST /api/metricas/criar
+Authorization: Bearer TOKEN_CLIENTE
+Content-Type: application/json
+
+{
+  "paciente_id": "550e8400-...",
+  "jogo_id": "jogo-01",
+  "categoria_habilidade": "Memória",
+  "acertos": 8,
+  "oportunidades": 10,
+  "data_registro": "2026-03-19T14:30:00Z",
+  "duracao_sessao": 300,
+  "nivel_dificuldade": 3
+}
+
+Response: 200 OK
+{
+  "id": "550e8400-...",
+  "paciente_id": "550e8400-...",
+  ...
+}
+```
+
+**Exemplo: Listar Métricas (do Terapeuta)**
+```http
+GET /api/metricas/listar?pacienteId=550e8400-...
+Authorization: Bearer TOKEN_TERAPEUTA
+
+Response: 200 OK
+[
+  { ... métrica 1 ... },
+  { ... métrica 2 ... }
+]
+```
+
+---
+
+### 8.3 Pacientes
+
+| Método | Endpoint | Autorização | Descrição |
+|--------|----------|------------|-----------|
+| POST | `/api/pacientes/criar` | Terapeuta | Terapeuta cria novo paciente |
+| GET | `/api/pacientes/listar` | Terapeuta | Lista seus pacientes |
+| GET | `/api/pacientes/{id}` | Terapeuta | Busca dados de um paciente |
+| PUT | `/api/pacientes/{id}` | Terapeuta | Atualiza dados do paciente |
+| DELETE | `/api/pacientes/{id}` | Terapeuta | Deleta paciente |
+
+---
+
+### 8.4 Metas Terapêuticas
+
+| Método | Endpoint | Autorização | Descrição |
+|--------|----------|------------|-----------|
+| POST | `/api/metas/criar` | Terapeuta | Cria nova meta para paciente |
+| GET | `/api/metas/listar` | Terapeuta | Lista metas do paciente |
+| PUT | `/api/metas/{id}` | Terapeuta | Atualiza meta (progresso, conclusão) |
+
+---
+
+### 8.5 Habilidades
+
+| Método | Endpoint | Autorização | Descrição |
+|--------|----------|------------|-----------|
+| GET | `/api/habilidades/listar` | Público | Lista todas as habilidades |
+| GET | `/api/habilidades/{id}` | Público | Detalhes de uma habilidade |
+
+---
+
+## 9. Configuração e Injeção de Dependências
+
+### 9.1 Inicialização da Aplicação (Program.cs)
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+
+// 1. Lê configurações do Azure Key Vault
+var keyVaultName = builder.Configuration["KeyVaultName"];
+var keyVaultUri = new Uri($"https://{keyVaultName}.vault.azure.net/");
+builder.Configuration.AddAzureKeyVault(keyVaultUri, new DefaultAzureCredential());
+
+// 2. Define Autofac como provedor de IoC
+builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
+
+// 3. Configura serviços (JWT, CORS, Swagger, etc.)
+var startup = new Startup(builder.Configuration);
+startup.ConfigureServices(builder.Services);
+
+// 4. Configura container de injeção Autofac
+builder.Host.ConfigureContainer<Autofac.ContainerBuilder>(startup.ConfigureContainer);
+
+// 5. Executa aplicação
+var app = builder.Build();
+startup.Configure(app, app.Environment);
+app.Run();
+```
+
+---
+
+### 9.2 Registro de Serviços (Startup.cs)
+
+```csharp
+public void ConfigureServices(IServiceCollection services)
+{
+    // Configurações gerais
+    services.AddSingleton<IApplicationSettings>(_configuracaoAplicacao);
+    services.AddAutoMapper(typeof(ApplicationProfile));
+    
+    // CORS (permite requisições do frontend)
+    services.AddCors(options =>
+    {
+        options.AddPolicy("AllowReactApp", builder =>
+        {
+            builder
+                .WithOrigins(_configuracaoAplicacao.FrontEndUrl)
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+    });
+    
+    // Controllers
+    services.AddControllers();
+    services.AddEndpointsApiExplorer();
+    
+    // Swagger (documentação interativa)
+    services.AddSwaggerGen(c =>
+    {
+        c.SwaggerDoc("v1", new OpenApiInfo 
+        { 
+            Title = "Monitoramento Terapêutico API", 
+            Version = "v1"
+        });
+        c.AddSecurityDefinition("Bearer", ...);
+    });
+    
+    // Application Insights (logging centralizado)
+    services.AddSingleton<IApplicationLogger, ApplicationInsightsLogger>();
+    
+    // Autenticação JWT
+    services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = _configuracaoAplicacao.BackEndUrl,
+                ValidAudience = AppConstants.AudienceToken.GenericAudience,
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(_configuracaoAplicacao.JwtKey))
+            };
+        });
+    
+    // Autorização (políticas)
+    services.AddAuthorizationBuilder()
+        .AddPolicy(Policies.UsuarioSitePolicy, ...)
+        .AddPolicy(Policies.ClienteApiPolicy, ...);
+}
+```
+
+---
+
+### 9.3 Registro de Dependências (IocModule.cs)
+
+```csharp
+public class IocModule : Module
+{
+    protected override void Load(ContainerBuilder builder)
+    {
+        // App Services (camada de aplicação)
+        builder.RegisterType<MetricasDesempenhoAppService>()
+            .As<IMetricasDesempenhoAppService>();
+        
+        // Domain Services (lógica de negócio)
+        builder.RegisterType<MetricasDesempenhoService>()
+            .As<IMetricasDesempenhoService>();
+        
+        // Repositories (acesso a dados)
+        builder.RegisterType<MetricasDesempenhoTableStorage>()
+            .As<IMetricasDesempenhoRepository>();
+        
+        // Converters (transformação de dados)
+        builder.RegisterType<MetricaDesempenhoConverter>()
+            .As<ITwoWayConverter<MetricaDesempenhoEntity, MetricaDesempenho>>();
+        
+        // Database
+        builder.RegisterType<AzureTableDatabase>()
+            .As<IAzureTableDatabase>();
+    }
+}
+```
+
+---
+
+### 9.4 Injeção de Dependências em Controllers
+
+```csharp
+[ApiController]
+[Route("api/metricas")]
+public class MetricasDesempenhoController(
+    IMetricasDesempenhoAppService metricasService) : ControllerBase
+{
+    // O Autofac injeta automaticamente
+    private readonly IMetricasDesempenhoAppService _metricasService = metricasService;
+    
+    [HttpPost("criar")]
+    public async Task<IActionResult> CriarMetrica([FromBody] MetricaDesempenhoDto dto)
+    {
+        var resultado = await _metricasService.CriarMetricaDesempenho(dto);
+        return Ok(resultado);
+    }
+}
+```
+
+---
+
+### 9.5 Configurações (appsettings.json)
+
+```json
+{
+  "KeyVaultName": "monitoramentoterapeutico",
+  "AppConfiguration": {
+    "FrontEndUrl": "https://app.monitoramentoterapeutico.com",
+    "BackEndUrl": "https://api.monitoramentoterapeutico.com",
+    "AppInsightsConnectionString": "InstrumentationKey=...",
+    "AzureTableStorageConnectionString": "DefaultEndpointsProtocol=https;...",
+    "JwtKey": "sua-chave-secreta-super-segura-min-32-chars"
+  }
+}
+```
+
+---
+
+## 📝 Resumo Executivo
+
+### Para um Novo Desenvolvedor:
+
+1. **Entenda as 4 Camadas:**
+   - API recebe requisições
+   - Application orquestra com DTOs
+   - Domain valida regras
+   - Infra acessa dados
+
+2. **Todo modelo segue o fluxo:**
+   - DTO (JSON) → Model (Domain) → Entity (Banco)
+
+3. **Dois tipos de acesso:**
+   - Usuários autenticam com username/senha (JWT do site)
+   - Clientes autenticam com ClientId/Secret (JWT da API)
+
+4. **Métricas dos jogos vêm assim:**
+   - Jogo autentica
+   - Jogo envia POST com dados
+   - Backend valida, armazena
+   - Terapeuta consulta depois
+
+5. **Tudo é armazenado em:**
+   - Azure Table Storage (banco NoSQL chave-valor)
+   
+---
+
+## 📞 Dúvidas Frequentes
+
+**P: Como adiciono um novo endpoint?**
+R: Crie um método no Controller, um AppService, Domain Service, e Repository. Siga o padrão DTO → Model → Entity.
+
+**P: Como funciona o banco de dados?**
+R: Azure Table Storage é NoSQL chave-valor. PartitionKey agrupa dados, RowKey é o ID único na partição.
+
+**P: Posso usar SQL diretamente?**
+R: Não, só Azure Table Storage. Use os métodos em `IAzureTableDatabase` e LINQ-to-Entities.
+
+**P: Como debugo uma métrica não salva?**
+R: Verifique: 1) autenticação (policy), 2) validações no Domain Service, 3) exceções no Repository, 4) Application Insights logs.
+
+**P: Onde coloco lógica de negócio?**
+R: No `Domain/Service*`. Controllers e AppServices devem ser finos.
+
+---
+
+**Documento Versão 1.0 - Atualizado em 19/03/2026**
