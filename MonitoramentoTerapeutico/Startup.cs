@@ -131,7 +131,7 @@ namespace MonitoramentoTerapeutico
                             .RequireClaim(ClaimTypes.Role, TipoUsuario.Terapeuta, TipoUsuario.Administrador))
                 .AddPolicy(Policies.ProfissionalTerapeuticoPolicy, policy =>
                     policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
-                            .RequireClaim(ClaimTypes.Role, TipoUsuario.Assistente, TipoUsuario.Terapeuta, TipoUsuario.Administrador)); 
+                            .RequireClaim(ClaimTypes.Role, TipoUsuario.Assistente, TipoUsuario.Terapeuta, TipoUsuario.Administrador, TipoUsuario.Cuidador)); 
         }
 
         // Aqui você configura o container do Autofac
