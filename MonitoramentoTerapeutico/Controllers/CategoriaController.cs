@@ -39,6 +39,11 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
                 else
                 {
+                    var nomeJaExiste = await _categoriaAppService.VerificarNomeJaExisteNoProtocoloAsync(categoria.Nome, categoria.ProtocoloId);
+                    if (nomeJaExiste)
+                    {
+                        return BadRequest("Já existe uma categoria com este nome neste protocolo.");
+                    }
                     return BadRequest("Não foi possível criar a categoria.");
                 }
             }
@@ -76,6 +81,11 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
                 else
                 {
+                    var nomeJaExiste = await _categoriaAppService.VerificarNomeJaExisteNoProtocoloAsync(categoria.Nome, categoria.ProtocoloId, categoria.Id);
+                    if (nomeJaExiste)
+                    {
+                        return BadRequest("Já existe uma categoria com este nome neste protocolo.");
+                    }
                     return BadRequest("Não foi possível atualizar a categoria.");
                 }
             }

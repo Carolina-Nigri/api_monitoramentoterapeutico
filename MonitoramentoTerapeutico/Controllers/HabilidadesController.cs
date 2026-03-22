@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MonitoramentoTerapeutico.Application.DTOs;
 using MonitoramentoTerapeutico.Application.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
+using System;
 using System.Collections.Generic;
 using System.Net.Mime;
 using System.Threading.Tasks;
@@ -31,10 +32,26 @@ namespace MonitoramentoTerapeutico.Controllers
             if (string.IsNullOrWhiteSpace(habilidadeDto.ProtocoloId))
                 return BadRequest("ID do protocolo é obrigatório.");
 
-            var resultado = await _habilidadesAppService.CriarHabilidadeAsync(habilidadeDto);
-            if (resultado)
-                return Ok(habilidadeDto);
-            return BadRequest("Não foi possível criar a habilidade.");
+            try
+            {
+                var resultado = await _habilidadesAppService.CriarHabilidadeAsync(habilidadeDto);
+                if (resultado)
+                    return Ok(habilidadeDto);
+                
+                var nomeJaExiste = await _habilidadesAppService.VerificarNomeJaExisteNaCategoriaAsync(
+                    habilidadeDto.Nome, 
+                    habilidadeDto.CategoriaId, 
+                    habilidadeDto.ProtocoloId);
+                if (nomeJaExiste)
+                {
+                    return BadRequest("Já existe uma habilidade com este nome nesta categoria.");
+                }
+                return BadRequest("Não foi possível criar a habilidade.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpPut("atualizar")]
@@ -50,10 +67,27 @@ namespace MonitoramentoTerapeutico.Controllers
             if (string.IsNullOrWhiteSpace(habilidadeDto.ProtocoloId))
                 return BadRequest("ID do protocolo é obrigatório.");
 
-            var resultado = await _habilidadesAppService.AtualizarHabilidadeAsync(habilidadeDto);
-            if (resultado)
-                return Ok(habilidadeDto);
-            return BadRequest("Não foi possível atualizar a habilidade.");
+            try
+            {
+                var resultado = await _habilidadesAppService.AtualizarHabilidadeAsync(habilidadeDto);
+                if (resultado)
+                    return Ok(habilidadeDto);
+                
+                var nomeJaExiste = await _habilidadesAppService.VerificarNomeJaExisteNaCategoriaAsync(
+                    habilidadeDto.Nome, 
+                    habilidadeDto.CategoriaId, 
+                    habilidadeDto.ProtocoloId,
+                    habilidadeDto.Id);
+                if (nomeJaExiste)
+                {
+                    return BadRequest("Já existe uma habilidade com este nome nesta categoria.");
+                }
+                return BadRequest("Não foi possível atualizar a habilidade.");
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpDelete("{id}")]

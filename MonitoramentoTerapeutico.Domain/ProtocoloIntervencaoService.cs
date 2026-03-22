@@ -3,6 +3,7 @@ using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Domain
@@ -66,6 +67,17 @@ namespace MonitoramentoTerapeutico.Domain
 
             if (string.IsNullOrWhiteSpace(protocolo.Nome))
                 return false;
+
+            var protocolosExistentes = await _protocoloRepository.ListarProtocolosAsync();
+            if (protocolosExistentes != null && protocolosExistentes.Count > 0)
+            {
+                var nomeJaExiste = protocolosExistentes.Any(p => 
+                    p.Nome.Equals(protocolo.Nome, System.StringComparison.OrdinalIgnoreCase) &&
+                    p.Id != protocolo.Id);
+                
+                if (nomeJaExiste)
+                    return false;
+            }
 
             return await Task.FromResult(true);
         }

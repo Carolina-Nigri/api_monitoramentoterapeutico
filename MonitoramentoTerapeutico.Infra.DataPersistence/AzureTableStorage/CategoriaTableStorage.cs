@@ -5,6 +5,7 @@ using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEnti
 using MonitoramentoTerapeutico.Shared.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -63,11 +64,24 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
         {
             try
             {
-                // Primeiro, precisa recuperar a categoria para obter o ProtocoloId (PartitionKey)
                 var categoria = await ObterCategoriaPorIdAsync(id);
                 if (categoria == null)
                     return false;
 
+                // Excluir todas as habilidades relacionadas a categoria
+                var habilidades = await _database.BuscarTodasEntidadesAsync<HabilidadeEntity>(
+                    nameof(HabilidadeEntity),
+                    h => h.PartitionKey == categoria.ProtocoloId && h.CategoriaId == id);
+
+                if (habilidades != null && habilidades.Count > 0)
+                {
+                    foreach (var habilidade in habilidades)
+                    {
+                        await _database.DeletarEntidadeAsync(nameof(HabilidadeEntity), habilidade);
+                    }
+                }
+
+                // Excluir a categoria 
                 await _database.DeletarEntidadeAsync(
                     nameof(CategoriaEntity),
                     new CategoriaEntity

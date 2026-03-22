@@ -12,5 +12,6 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
         Task<CategoriaDto> ObterCategoriaPorIdAsync(string id);
         Task<List<CategoriaDto>> ListarCategoriasAsync();
         Task<List<CategoriaDto>> ListarCategoriasPorProtocoloAsync(string protocoloId);
+        Task<bool> VerificarNomeJaExisteNoProtocoloAsync(string nome, string protocoloId, string categoriaIdAIgnorar = null);
     }
 }

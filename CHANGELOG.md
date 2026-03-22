@@ -1,10 +1,10 @@
 # 📝 Changelog - Alterações do Backend e Banco de Dados
 
-**Data do commit de referência:** 18/03/2026 (18h)
-**Documentação atualizada em:** 18/03/2026
-**Escopo:** Alterações feitas no código e banco de dados
-**Branch Base (antes):** main (PR 13)
-**Branch Atual (depois):** protocolo_e_categoria
+**Atualizada em:** 18/03/2026
+**Última alteração no código:** 18/03/2026 (commit)
+**Escopo:** Alterações feitas no código (backend) e banco de dados
+**Branch base:** main (PR 13)
+**Branch atualizada:** protocolo_e_categoria
 
 ---
 

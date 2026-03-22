@@ -63,6 +63,33 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
         {
             try
             {
+                // Excluir todas as habilidades relacionadas ao protocolo
+                var habilidades = await _database.BuscarTodasEntidadesAsync<HabilidadeEntity>(
+                    nameof(HabilidadeEntity),
+                    h => h.PartitionKey == id);
+
+                if (habilidades != null && habilidades.Count > 0)
+                {
+                    foreach (var habilidade in habilidades)
+                    {
+                        await _database.DeletarEntidadeAsync(nameof(HabilidadeEntity), habilidade);
+                    }
+                }
+
+                // Excluir todas as categorias relacionadas ao protocolo
+                var categorias = await _database.BuscarTodasEntidadesAsync<CategoriaEntity>(
+                    nameof(CategoriaEntity),
+                    c => c.PartitionKey == id);
+
+                if (categorias != null && categorias.Count > 0)
+                {
+                    foreach (var categoria in categorias)
+                    {
+                        await _database.DeletarEntidadeAsync(nameof(CategoriaEntity), categoria);
+                    }
+                }
+
+                // Excluir o protocolo
                 await _database.DeletarEntidadeAsync(
                     nameof(ProtocoloIntervencaoEntity),
                     new ProtocoloIntervencaoEntity

@@ -5,6 +5,7 @@ using MonitoramentoTerapeutico.Domain.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Application
@@ -51,6 +52,14 @@ namespace MonitoramentoTerapeutico.Application
         {
             var categorias = await _categoriaService.ListarCategoriasPorProtocoloAsync(protocoloId);
             return _mapper.Map<List<CategoriaDto>>(categorias);
+        }
+
+        public async Task<bool> VerificarNomeJaExisteNoProtocoloAsync(string nome, string protocoloId, string categoriaIdAIgnorar = null)
+        {
+            var categorias = await _categoriaService.ListarCategoriasPorProtocoloAsync(protocoloId);
+            return categorias.Any(c =>
+                c.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase) &&
+                c.Id != categoriaIdAIgnorar);
         }
     }
 }

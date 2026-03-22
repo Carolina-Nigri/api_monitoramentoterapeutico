@@ -11,5 +11,6 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
         Task<bool> DeletarProtocoloAsync(string id);
         Task<ProtocoloIntervencaoDto> ObterProtocoloPorIdAsync(string id);
         Task<List<ProtocoloIntervencaoDto>> ListarProtocolosAsync();
+        Task<bool> VerificarNomeJaExisteAsync(string nome, string protocoloIdAIgnorar = null);
     }
 }

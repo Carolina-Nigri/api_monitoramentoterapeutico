@@ -14,5 +14,6 @@ namespace MonitoramentoTerapeutico.Application.Interfaces
         Task<List<HabilidadeDto>> ListarHabilidadesPorProtocoloAsync(string protocoloId);
         Task<List<HabilidadeDto>> ListarHabilidadesPorCategoriaAsync(string categoriaId, string protocoloId);
         Task<List<Habilidade>> BuscarListaHabilidades();
+        Task<bool> VerificarNomeJaExisteNaCategoriaAsync(string nome, string categoriaId, string protocoloId, string habilidadeIdAIgnorar = null);
     }
 }

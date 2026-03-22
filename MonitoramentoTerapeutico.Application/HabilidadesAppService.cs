@@ -5,6 +5,7 @@ using MonitoramentoTerapeutico.Domain.Interfaces;
 using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Application
@@ -53,6 +54,14 @@ namespace MonitoramentoTerapeutico.Application
         public async Task<List<Habilidade>> BuscarListaHabilidades()
         {
             return await _habilidadesService.BuscarListaHabilidades();
+        }
+
+        public async Task<bool> VerificarNomeJaExisteNaCategoriaAsync(string nome, string categoriaId, string protocoloId, string habilidadeIdAIgnorar = null)
+        {
+            var habilidades = await _habilidadesService.ListarHabilidadesPorCategoriaAsync(categoriaId, protocoloId);
+            return habilidades.Any(h =>
+                h.Nome.Equals(nome, StringComparison.OrdinalIgnoreCase) &&
+                h.Id != habilidadeIdAIgnorar);
         }
     }
 }

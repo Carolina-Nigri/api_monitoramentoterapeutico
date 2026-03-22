@@ -39,6 +39,11 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
                 else
                 {
+                    var nomeJaExiste = await _protocoloAppService.VerificarNomeJaExisteAsync(protocolo.Nome);
+                    if (nomeJaExiste)
+                    {
+                        return BadRequest("Já existe um protocolo com este nome.");
+                    }
                     return BadRequest("Não foi possível criar o protocolo.");
                 }
             }
@@ -76,6 +81,11 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
                 else
                 {
+                    var nomeJaExiste = await _protocoloAppService.VerificarNomeJaExisteAsync(protocolo.Nome, protocolo.Id);
+                    if (nomeJaExiste)
+                    {
+                        return BadRequest("Já existe um protocolo com este nome.");
+                    }
                     return BadRequest("Não foi possível atualizar o protocolo.");
                 }
             }

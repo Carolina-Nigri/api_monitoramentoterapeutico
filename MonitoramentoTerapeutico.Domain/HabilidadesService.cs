@@ -2,6 +2,7 @@
 using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Domain
@@ -79,6 +80,17 @@ namespace MonitoramentoTerapeutico.Domain
 
             if (string.IsNullOrWhiteSpace(habilidade.ProtocoloId))
                 return false;
+
+            var habilidadesExistentes = await _habilidadesRepository.ListarHabilidadesPorCategoriaAsync(habilidade.CategoriaId, habilidade.ProtocoloId);
+            if (habilidadesExistentes != null && habilidadesExistentes.Count > 0)
+            {
+                var nomeJaExiste = habilidadesExistentes.Any(h => 
+                    h.Nome.Equals(habilidade.Nome, System.StringComparison.OrdinalIgnoreCase) &&
+                    h.Id != habilidade.Id);
+                
+                if (nomeJaExiste)
+                    return false;
+            }
 
             return await Task.FromResult(true);
         }

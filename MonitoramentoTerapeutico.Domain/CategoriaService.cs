@@ -3,6 +3,7 @@ using MonitoramentoTerapeutico.Domain.Interfaces.Repositores;
 using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Domain
@@ -77,6 +78,17 @@ namespace MonitoramentoTerapeutico.Domain
 
             if (string.IsNullOrWhiteSpace(categoria.ProtocoloId))
                 return false;
+
+            var categoriasExistentes = await _categoriaRepository.ListarCategoriasPorProtocoloAsync(categoria.ProtocoloId);
+            if (categoriasExistentes != null && categoriasExistentes.Count > 0)
+            {
+                var nomeJaExiste = categoriasExistentes.Any(c => 
+                    c.Nome.Equals(categoria.Nome, System.StringComparison.OrdinalIgnoreCase) &&
+                    c.Id != categoria.Id);
+                
+                if (nomeJaExiste)
+                    return false;
+            }
 
             return await Task.FromResult(true);
         }
