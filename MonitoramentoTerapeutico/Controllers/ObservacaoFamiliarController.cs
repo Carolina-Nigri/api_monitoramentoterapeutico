@@ -161,36 +161,6 @@ namespace MonitoramentoTerapeutico.Controllers
         }
 
         /// <summary>
-        /// Comparativo de observações (Terapeuta)
-        /// Busca observação familiar para uma data específica de um paciente
-        /// </summary>
-        [HttpGet("comparativo")]
-        [Authorize(Policy = Policies.TerapeutaPolicy)]
-        public async Task<IActionResult> ObterComparativo(
-            [FromQuery] string pacienteId,
-            [FromQuery] DateTime data)
-        {
-            if (string.IsNullOrWhiteSpace(pacienteId))
-                return BadRequest("PacienteId é obrigatório");
-
-            try
-            {
-                var observacao = await _observacaoAppService.BuscarPorPacienteEData(pacienteId, data);
-                
-                return Ok(new
-                {
-                    paciente_id = pacienteId,
-                    data = data.Date,
-                    familiar = observacao
-                });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest($"Erro ao obter comparativo: {ex.Message}");
-            }
-        }
-
-        /// <summary>
         /// Deletar observação (Cuidador - apenas suas observações)
         /// </summary>
         [HttpDelete("{id}")]
