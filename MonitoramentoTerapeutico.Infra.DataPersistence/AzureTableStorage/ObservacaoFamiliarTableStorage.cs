@@ -25,7 +25,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
         {
             try
             {
-                await _database.InserirEntidadeAsync(nameof(ObservacaoFamiliarEntity), _observacaoConverter.Convert(obs));
+                var entity = _observacaoConverter.Convert(obs);
+                await _database.InserirEntidadeAsync(nameof(ObservacaoFamiliarEntity), entity);
                 return obs.Id;
             }
             catch (Exception ex)
@@ -34,9 +35,11 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                     ex,
                     new Dictionary<string, string> {
                         { "Método", "SalvarObservacao" },
-                        { "Observacao", JsonSerializer.Serialize(obs) }
+                        { "Observacao", JsonSerializer.Serialize(obs) },
+                        { "ExceptionType", ex.GetType().Name },
+                        { "InnerException", ex.InnerException?.Message ?? "N/A" }
                     });
-                throw new Exception("Erro ao salvar observação familiar.", ex);
+                throw new Exception($"Erro ao salvar observação familiar: {ex.Message}", ex);
             }
         }
 
@@ -64,9 +67,10 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
         {
             try
             {
+                // RowKey é diretamente o UUID, então busca é mais eficiente
                 var listaEntities = await _database.BuscarTodasEntidadesAsync<ObservacaoFamiliarEntity>(
                     nameof(ObservacaoFamiliarEntity),
-                    obs => obs.Id == id);
+                    obs => obs.RowKey == id);
 
                 if (listaEntities == null || listaEntities.Count == 0)
                 {
@@ -173,17 +177,18 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
         {
             try
             {
-                // Primeiro, buscar a observação para obter PartitionKey e RowKey
+                // Buscar a observação para obter PartitionKey
                 var obs = await BuscarPorId(id);
                 if (obs == null)
                 {
                     return false;
                 }
 
+                // RowKey é simplesmente o UUID (Id)
                 var entity = new ObservacaoFamiliarEntity
                 {
                     PartitionKey = obs.PacienteId,
-                    RowKey = $"{obs.DataObservacao:yyyy-MM-dd}_{obs.CuidadorId}"
+                    RowKey = obs.Id
                 };
 
                 await _database.DeletarEntidadeAsync(nameof(ObservacaoFamiliarEntity), entity);

@@ -6,7 +6,6 @@ using MonitoramentoTerapeutico.Domain.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace MonitoramentoTerapeutico.Application
@@ -28,24 +27,42 @@ namespace MonitoramentoTerapeutico.Application
             if (string.IsNullOrWhiteSpace(cuidadorId))
                 throw new ArgumentException("CuidadorId é obrigatório");
 
+            if (string.IsNullOrWhiteSpace(dto.PacienteId))
+                throw new ArgumentException("PacienteId é obrigatório");
+
+            // ⚠️ IMPORTANTE: DateTime.Date remove a informação de UTC, por isso usar SpecifyKind
+            var dataObservacao = DateTime.SpecifyKind(
+                dto.DataObservacao?.Date ?? DateTime.UtcNow.Date,
+                DateTimeKind.Utc
+            );
+
+            // Validar: não permitir data futura
+            if (dataObservacao > DateTime.UtcNow.Date)
+                throw new Exception("Não é permitido criar observações com data futura");
+
+            // Validar: apenas uma observação por dia
+            var observacaoExistente = await _observacaoService.BuscarPorPacienteEData(dto.PacienteId, dataObservacao);
+            if (observacaoExistente != null)
+                throw new Exception("Já existe uma observação registrada para este paciente nesta data");
+
             var observacao = new ObservacaoFamiliar
             {
-                Id = Guid.NewGuid().ToString(),
                 PacienteId = dto.PacienteId,
                 CuidadorId = cuidadorId,
-                DataObservacao = dto.DataObservacao ?? DateTime.UtcNow.Date,
+                DataObservacao = dataObservacao,
                 DataCriacao = DateTime.UtcNow,
                 QualidadeSono = dto.QualidadeSono,
                 Humor = dto.Humor,
                 Disposicao = dto.Disposicao,
                 Agressividade = dto.Agressividade,
                 Sociabilidade = dto.Sociabilidade,
-                ObservacaoNarrativa = dto.ObservacaoNarrativa,
-                ProgressoMetas = dto.ProgressoMetas != null ? JsonSerializer.Serialize(dto.ProgressoMetas) : null
+                AlimentacaoApetite = dto.AlimentacaoApetite,
+                SensibilidadeEstimulos = dto.SensibilidadeEstimulos,
+                AdaptacaoMudancas = dto.AdaptacaoMudancas,
+                ObservacaoNarrativa = dto.ObservacaoNarrativa
             };
 
-            var id = await _observacaoService.SalvarObservacao(observacao);
-            observacao.Id = id;
+            await _observacaoService.SalvarObservacao(observacao);
 
             // Buscar cuidador para obter nome
             string cuidadorNome = null;
@@ -54,9 +71,9 @@ namespace MonitoramentoTerapeutico.Application
                 var cuidador = await _usuariosService.BuscarDadosUsuario(cuidadorId);
                 cuidadorNome = cuidador?.Nome;
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine($"⚠️ Erro ao buscar dados do cuidador {cuidadorId}: {ex.Message}");
+                // Continuar sem nome do cuidador se houver erro
             }
 
             return MapearParaDTO(observacao, cuidadorNome);
@@ -78,14 +95,22 @@ namespace MonitoramentoTerapeutico.Application
             if (observacao.CuidadorId != cuidadorId)
                 throw new Exception("Você não tem permissão para editar esta observação");
 
-            // Atualizar campos
+            // Validar: permitir editar apenas observações de hoje em UTC
+            // Usa-se <= para permitir margem de timezone (diferença entre local e UTC)
+            var umDiaAtras = DateTime.UtcNow.Date.AddDays(-1);
+            if (observacao.DataObservacao.Date < umDiaAtras)
+                throw new Exception("Não é permitido editar observações de mais de um dia atrás");
+
+            // Atualizar campos (data e paciente não podem ser alterados)
             observacao.QualidadeSono = dto.QualidadeSono;
             observacao.Humor = dto.Humor;
             observacao.Disposicao = dto.Disposicao;
             observacao.Agressividade = dto.Agressividade;
             observacao.Sociabilidade = dto.Sociabilidade;
+            observacao.AlimentacaoApetite = dto.AlimentacaoApetite;
+            observacao.SensibilidadeEstimulos = dto.SensibilidadeEstimulos;
+            observacao.AdaptacaoMudancas = dto.AdaptacaoMudancas;
             observacao.ObservacaoNarrativa = dto.ObservacaoNarrativa;
-            observacao.ProgressoMetas = dto.ProgressoMetas != null ? JsonSerializer.Serialize(dto.ProgressoMetas) : null;
             observacao.DataUltimaAtualizacao = DateTime.UtcNow;
 
             await _observacaoService.AtualizarObservacao(observacao);
@@ -96,9 +121,9 @@ namespace MonitoramentoTerapeutico.Application
                 var cuidador = await _usuariosService.BuscarDadosUsuario(cuidadorId);
                 cuidadorNome = cuidador?.Nome;
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine($"⚠️ Erro ao buscar dados do cuidador {cuidadorId}: {ex.Message}");
+                // Continuar sem nome do cuidador se houver erro
             }
 
             return MapearParaDTO(observacao, cuidadorNome);
@@ -119,9 +144,9 @@ namespace MonitoramentoTerapeutico.Application
                 var cuidador = await _usuariosService.BuscarDadosUsuario(observacao.CuidadorId);
                 cuidadorNome = cuidador?.Nome;
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine($"⚠️ Erro ao buscar dados do cuidador {observacao.CuidadorId}: {ex.Message}");
+                // Continuar sem nome do cuidador se houver erro
             }
 
             return MapearParaDTO(observacao, cuidadorNome);
@@ -146,9 +171,9 @@ namespace MonitoramentoTerapeutico.Application
                     var cuidador = await _usuariosService.BuscarDadosUsuario(obs.CuidadorId);
                     cuidadorNome = cuidador?.Nome;
                 }
-                catch (Exception ex)
+                catch
                 {
-                    Console.WriteLine($"⚠️ Erro ao buscar dados do cuidador {obs.CuidadorId}: {ex.Message}");
+                    // Continuar sem nome do cuidador se houver erro
                 }
                 dtos.Add(MapearParaDTO(obs, cuidadorNome));
             }
@@ -171,9 +196,9 @@ namespace MonitoramentoTerapeutico.Application
                 var cuidador = await _usuariosService.BuscarDadosUsuario(observacao.CuidadorId);
                 cuidadorNome = cuidador?.Nome;
             }
-            catch (Exception ex)
+            catch
             {
-                Console.WriteLine($"⚠️ Erro ao buscar dados do cuidador {observacao.CuidadorId}: {ex.Message}");
+                // Continuar sem nome do cuidador se houver erro
             }
 
             return MapearParaDTO(observacao, cuidadorNome);
@@ -197,13 +222,9 @@ namespace MonitoramentoTerapeutico.Application
 
         private ObservacaoFamiliarDTO MapearParaDTO(ObservacaoFamiliar obs, string cuidadorNome = null)
         {
-            var progressoMetas = string.IsNullOrEmpty(obs.ProgressoMetas)
-                ? new Dictionary<string, string>()
-                : JsonSerializer.Deserialize<Dictionary<string, string>>(obs.ProgressoMetas) ?? new Dictionary<string, string>();
-
             var dto = new ObservacaoFamiliarDTO
             {
-                Id = obs.Id,
+                Id = obs.Id ?? Guid.NewGuid().ToString(),
                 PacienteId = obs.PacienteId,
                 CuidadorId = obs.CuidadorId,
                 CuidadorNome = cuidadorNome ?? obs.CuidadorId,
@@ -214,12 +235,12 @@ namespace MonitoramentoTerapeutico.Application
                 Disposicao = obs.Disposicao,
                 Agressividade = obs.Agressividade,
                 Sociabilidade = obs.Sociabilidade,
+                AlimentacaoApetite = obs.AlimentacaoApetite,
+                SensibilidadeEstimulos = obs.SensibilidadeEstimulos,
+                AdaptacaoMudancas = obs.AdaptacaoMudancas,
                 ObservacaoNarrativa = obs.ObservacaoNarrativa,
-                ProgressoMetas = progressoMetas,
                 DataUltimaAtualizacao = obs.DataUltimaAtualizacao
             };
-
-            Console.WriteLine($"🔍 Backend DTO Mapeado: Id={dto.Id}, CuidadorNome={dto.CuidadorNome}, DataObservacao={dto.DataObservacao}, DataCriacao={dto.DataCriacao}");
 
             return dto;
         }

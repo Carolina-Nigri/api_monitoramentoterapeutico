@@ -27,10 +27,16 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         [JsonPropertyName("sociabilidade")]
         public int? Sociabilidade { get; set; }
 
+        [JsonPropertyName("alimentacao_apetite")]
+        public int? AlimentacaoApetite { get; set; }
+
+        [JsonPropertyName("sensibilidade_estimulos")]
+        public int? SensibilidadeEstimulos { get; set; }
+
+        [JsonPropertyName("adaptacao_mudancas")]
+        public int? AdaptacaoMudancas { get; set; }
+
         [JsonPropertyName("observacao_narrativa")]
         public string ObservacaoNarrativa { get; set; }
-
-        [JsonPropertyName("progresso_metas")]
-        public Dictionary<string, string> ProgressoMetas { get; set; }
     }
 }

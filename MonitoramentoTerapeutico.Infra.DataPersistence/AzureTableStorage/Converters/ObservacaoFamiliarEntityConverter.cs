@@ -1,8 +1,7 @@
 using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
 using MonitoramentoTerapeutico.Shared.Interfaces;
-using System.Collections.Generic;
-using System.Text.Json;
+using System;
 
 namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Converters
 {
@@ -10,47 +9,48 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
     {
         public ObservacaoFamiliar Convert(ObservacaoFamiliarEntity source)
         {
-            var progressoMetas = string.IsNullOrEmpty(source.ProgressoMetas) 
-                ? new Dictionary<string, string>()
-                : JsonSerializer.Deserialize<Dictionary<string, string>>(source.ProgressoMetas) ?? new Dictionary<string, string>();
-
+            // RowKey é diretamente o UUID
             return new ObservacaoFamiliar
             {
-                Id = source.Id,
+                Id = source.RowKey,
                 PacienteId = source.PartitionKey,
                 CuidadorId = source.CuidadorId,
                 DataObservacao = source.DataObservacao,
                 DataCriacao = source.DataCriacao,
-                QualidadeSono = string.IsNullOrEmpty(source.QualidadeSono) ? null : int.Parse(source.QualidadeSono),
-                Humor = string.IsNullOrEmpty(source.Humor) ? null : int.Parse(source.Humor),
-                Disposicao = string.IsNullOrEmpty(source.Disposicao) ? null : int.Parse(source.Disposicao),
-                Agressividade = string.IsNullOrEmpty(source.Agressividade) ? null : int.Parse(source.Agressividade),
-                Sociabilidade = string.IsNullOrEmpty(source.Sociabilidade) ? null : int.Parse(source.Sociabilidade),
+                QualidadeSono = source.QualidadeSono,
+                Humor = source.Humor,
+                Disposicao = source.Disposicao,
+                Agressividade = source.Agressividade,
+                Sociabilidade = source.Sociabilidade,
+                AlimentacaoApetite = source.AlimentacaoApetite,
+                SensibilidadeEstimulos = source.SensibilidadeEstimulos,
+                AdaptacaoMudancas = source.AdaptacaoMudancas,
                 ObservacaoNarrativa = source.ObservacaoNarrativa,
-                ProgressoMetas = source.ProgressoMetas,
                 DataUltimaAtualizacao = source.DataUltimaAtualizacao
             };
         }
 
         public ObservacaoFamiliarEntity Convert(ObservacaoFamiliar source)
         {
-            var progressoMetasJson = source.ProgressoMetas ?? JsonSerializer.Serialize(new Dictionary<string, string>());
+            // RowKey é gerado como UUID se não existir
+            var uuid = string.IsNullOrEmpty(source.Id) ? Guid.NewGuid().ToString() : source.Id;
 
             return new ObservacaoFamiliarEntity
             {
-                Id = source.Id,
                 PartitionKey = source.PacienteId,
-                RowKey = $"{source.DataObservacao:yyyy-MM-dd}_{source.CuidadorId}",
+                RowKey = uuid,
                 CuidadorId = source.CuidadorId,
                 DataObservacao = source.DataObservacao,
                 DataCriacao = source.DataCriacao,
-                QualidadeSono = source.QualidadeSono?.ToString(),
-                Humor = source.Humor?.ToString(),
-                Disposicao = source.Disposicao?.ToString(),
-                Agressividade = source.Agressividade?.ToString(),
-                Sociabilidade = source.Sociabilidade?.ToString(),
+                QualidadeSono = source.QualidadeSono,
+                Humor = source.Humor,
+                Disposicao = source.Disposicao,
+                Agressividade = source.Agressividade,
+                Sociabilidade = source.Sociabilidade,
+                AlimentacaoApetite = source.AlimentacaoApetite,
+                SensibilidadeEstimulos = source.SensibilidadeEstimulos,
+                AdaptacaoMudancas = source.AdaptacaoMudancas,
                 ObservacaoNarrativa = source.ObservacaoNarrativa,
-                ProgressoMetas = progressoMetasJson,
                 DataUltimaAtualizacao = source.DataUltimaAtualizacao
             };
         }

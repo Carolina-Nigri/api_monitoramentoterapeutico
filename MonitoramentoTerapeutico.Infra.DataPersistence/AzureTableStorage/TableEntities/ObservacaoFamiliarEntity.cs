@@ -7,26 +7,27 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
     public class ObservacaoFamiliarEntity : ITableEntity
     {
         public string PartitionKey { get; set; } // PacienteId
-        public string RowKey { get; set; } // DataObservacao_CuidadorId
+        public string RowKey { get; set; } // UUID
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
 
         // Dados
-        public string Id { get; set; }
         public string CuidadorId { get; set; }
         public DateTime DataObservacao { get; set; }
         public DateTime DataCriacao { get; set; }
 
-        // Escalas (nullable)
-        public string QualidadeSono { get; set; } // Armazenar como string "1", "2", null
-        public string Humor { get; set; }
-        public string Disposicao { get; set; }
-        public string Agressividade { get; set; }
-        public string Sociabilidade { get; set; }
+        // Escalas (1-5, nullable)
+        public int? QualidadeSono { get; set; }
+        public int? Humor { get; set; }
+        public int? Disposicao { get; set; }
+        public int? Agressividade { get; set; }
+        public int? Sociabilidade { get; set; }
+        public int? AlimentacaoApetite { get; set; }
+        public int? SensibilidadeEstimulos { get; set; }
+        public int? AdaptacaoMudancas { get; set; }
 
-        // Narrativa e Metas
+        // Narrativa
         public string ObservacaoNarrativa { get; set; }
-        public string ProgressoMetas { get; set; } // JSON serializado
 
         public DateTime? DataUltimaAtualizacao { get; set; }
     }

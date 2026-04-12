@@ -47,12 +47,10 @@ namespace MonitoramentoTerapeutico.Controllers
                     return Unauthorized("Usuário não identificado");
 
                 var resultado = await _observacaoAppService.SubmeterObservacao(dto, usuarioId);
-                Console.WriteLine($"🔍 Controller retornando: {System.Text.Json.JsonSerializer.Serialize(resultado)}");
                 return Ok(resultado);
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"🔍 Controller erro: {ex.Message}\n{ex.StackTrace}");
                 return BadRequest($"Erro ao submeter observação: {ex.Message}");
             }
         }

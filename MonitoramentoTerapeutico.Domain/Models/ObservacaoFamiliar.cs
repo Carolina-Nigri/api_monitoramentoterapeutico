@@ -4,6 +4,8 @@ namespace MonitoramentoTerapeutico.Domain.Models
 {
     public class ObservacaoFamiliar
     {
+        // ID transitório (extraído do RowKey): {yyyy-MM-dd}_{CuidadorId}_{UUID}
+        // Ou gerado se novo registro (será incorporado ao RowKey pelo converter)
         public string Id { get; set; }
         public string PacienteId { get; set; }
         public string CuidadorId { get; set; }
@@ -20,21 +22,14 @@ namespace MonitoramentoTerapeutico.Domain.Models
         public int? Disposicao { get; set; }
         public int? Agressividade { get; set; }
         public int? Sociabilidade { get; set; }
+        public int? AlimentacaoApetite { get; set; }
+        public int? SensibilidadeEstimulos { get; set; }
+        public int? AdaptacaoMudancas { get; set; }
 
         // Observação narrativa - OPCIONAL
         public string ObservacaoNarrativa { get; set; }
 
-        // Progresso metas - OPCIONAL
-        // JSON: {"meta_1": "sim", "meta_2": "parcial", "meta_3": null}
-        public string ProgressoMetas { get; set; }
-
         // Histórico (para auditoria)
         public DateTime? DataUltimaAtualizacao { get; set; }
-
-        public ObservacaoFamiliar()
-        {
-            Id = Guid.NewGuid().ToString();
-            DataCriacao = DateTime.UtcNow;
-        }
     }
 }
