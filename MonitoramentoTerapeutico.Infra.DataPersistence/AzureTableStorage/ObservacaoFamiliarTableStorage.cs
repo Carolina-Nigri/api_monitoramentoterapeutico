@@ -27,7 +27,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
             {
                 var entity = _observacaoConverter.Convert(obs);
                 await _database.InserirEntidadeAsync(nameof(ObservacaoFamiliarEntity), entity);
-                return obs.Id;
+                return entity.RowKey;
             }
             catch (Exception ex)
             {

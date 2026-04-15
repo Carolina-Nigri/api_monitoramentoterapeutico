@@ -62,7 +62,9 @@ namespace MonitoramentoTerapeutico.Application
                 ObservacaoNarrativa = dto.ObservacaoNarrativa
             };
 
-            await _observacaoService.SalvarObservacao(observacao);
+            // Salvar e capturar o ID gerado
+            var idGerado = await _observacaoService.SalvarObservacao(observacao);
+            observacao.Id = idGerado;
 
             // Buscar cuidador para obter nome
             string cuidadorNome = null;
@@ -224,7 +226,7 @@ namespace MonitoramentoTerapeutico.Application
         {
             var dto = new ObservacaoFamiliarDTO
             {
-                Id = obs.Id ?? Guid.NewGuid().ToString(),
+                Id = obs.Id,
                 PacienteId = obs.PacienteId,
                 CuidadorId = obs.CuidadorId,
                 CuidadorNome = cuidadorNome ?? obs.CuidadorId,
