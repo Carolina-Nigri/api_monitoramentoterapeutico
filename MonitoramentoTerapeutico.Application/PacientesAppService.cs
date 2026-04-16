@@ -28,6 +28,7 @@ namespace MonitoramentoTerapeutico.Application
         {
             var paciente = _mapper.Map<Paciente>(pacienteDto);
             paciente.Ativo = true;
+            paciente.UsarJogosDigitais = pacienteDto.UsarJogosDigitais;
             paciente.DataCadastro = DateTime.UtcNow;
             paciente.DataNascimento = DateUtils.FormatarDataNascimento(paciente.DataNascimento);
             var senhaJogo = $"{paciente.NomeUsuario}@123";

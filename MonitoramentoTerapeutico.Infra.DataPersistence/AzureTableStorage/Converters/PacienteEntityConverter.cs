@@ -19,7 +19,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 NomeUsuario = source.NomeUsuario,
                 SenhaJogo = source.SenhaJogo,
                 DataCadastro = source.DataCadastro,
-                Ativo = source.Ativo
+                Ativo = source.Ativo,
+                UsarJogosDigitais = source.UsarJogosDigitais
             };
         }
 
@@ -36,7 +37,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 NomeUsuario = source.NomeUsuario,
                 SenhaJogo = source.SenhaJogo,
                 DataCadastro = source.DataCadastro,
-                Ativo = source.Ativo
+                Ativo = source.Ativo,
+                UsarJogosDigitais = source.UsarJogosDigitais
             };
         }
     }
