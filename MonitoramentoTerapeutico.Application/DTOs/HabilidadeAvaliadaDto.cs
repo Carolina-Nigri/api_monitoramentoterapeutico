@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace MonitoramentoTerapeutico.Application.DTOs
@@ -28,5 +29,20 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         
         [JsonPropertyName("data_hora")]
         public DateTime DataHora { get; set; }
+        
+        [JsonPropertyName("nivel_suporte")]
+        public List<string> NivelSuporte { get; set; } = new List<string>();
+        
+        [JsonPropertyName("tipo_reforco")]
+        public List<string> TipoReforco { get; set; } = new List<string>();
+        
+        [JsonPropertyName("comportamento_observado")]
+        public string ComportamentoObservado { get; set; }
+        
+        [JsonPropertyName("generalizacao")]
+        public string Generalizacao { get; set; }
+        
+        [JsonPropertyName("recurso_terapeutico_id")]
+        public string RecursoTerapeuticoId { get; set; }
     }
 }

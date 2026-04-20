@@ -16,5 +16,12 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
         public int Oportunidades { get; set; }
         public int Acertos { get; set; }
         public DateTime DataHora { get; set; }
+        
+        // Novos campos para avaliação detalhada
+        public string NivelSuporte { get; set; } // JSON array
+        public string TipoReforco { get; set; } // JSON array
+        public string ComportamentoObservado { get; set; }
+        public string Generalizacao { get; set; }
+        public string RecursoTerapeuticoId { get; set; }
     }
 }

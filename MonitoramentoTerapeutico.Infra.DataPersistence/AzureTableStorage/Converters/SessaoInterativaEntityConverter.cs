@@ -1,6 +1,8 @@
 ﻿using MonitoramentoTerapeutico.Domain.Models;
 using MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.TableEntities;
 using MonitoramentoTerapeutico.Shared.Interfaces;
+using System.Text.Json;
+using System.Collections.Generic;
 
 namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Converters
 {
@@ -13,9 +15,11 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 Id = source.PartitionKey,
                 PacienteId = source.RowKey,
                 UsuarioId = source.UsuarioId,
-                ProtocoloId = source.ProtocoloId,
+                ProtocoloIds = !string.IsNullOrEmpty(source.ProtocoloIds)
+                    ? JsonSerializer.Deserialize<List<string>>(source.ProtocoloIds) ?? new List<string>()
+                    : new List<string>(),
                 DataHora = source.DataHora,
-                Habilidades = null // Não salva no banco de sessao interativa
+                Habilidades = null // Preenchido no service
             };
         }
 
@@ -26,7 +30,9 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
                 PartitionKey = source.Id,
                 RowKey = source.PacienteId,
                 UsuarioId = source.UsuarioId,
-                ProtocoloId = source.ProtocoloId,
+                ProtocoloIds = source.ProtocoloIds != null && source.ProtocoloIds.Count > 0
+                    ? JsonSerializer.Serialize(source.ProtocoloIds)
+                    : "[]",
                 DataHora = source.DataHora
             };
         }
