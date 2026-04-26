@@ -67,9 +67,19 @@ namespace MonitoramentoTerapeutico.Controllers
                 return BadRequest("ID da categoria é obrigatório.");
             }
 
-            if (string.IsNullOrWhiteSpace(categoria.Nome) || string.IsNullOrWhiteSpace(categoria.ProtocoloId))
+            if (string.IsNullOrWhiteSpace(categoria.Nome))
             {
-                return BadRequest("Nome e protocolo da categoria são obrigatórios.");
+                return BadRequest("Nome da categoria é obrigatório.");
+            }
+
+            if (string.IsNullOrWhiteSpace(categoria.ProtocoloId))
+            {
+                var categoriaExistente = await _categoriaAppService.ObterCategoriaPorIdAsync(categoria.Id);
+                if (categoriaExistente == null)
+                {
+                    return BadRequest("Categoria não encontrada.");
+                }
+                categoria.ProtocoloId = categoriaExistente.ProtocoloId;
             }
 
             try
