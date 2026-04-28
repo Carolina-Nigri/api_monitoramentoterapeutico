@@ -10,7 +10,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using MonitoramentoTerapeutico.Application;
-using MonitoramentoTerapeutico.Providers;
 using MonitoramentoTerapeutico.Shared;
 using MonitoramentoTerapeutico.Shared.Interfaces;
 using System.Collections.Generic;
@@ -53,11 +52,6 @@ namespace MonitoramentoTerapeutico
                 .ConfigureApiBehaviorOptions(options =>
                 {
                     // Customizar comportamento do modelo para garantir JSON correto
-                })
-                .AddMvcOptions(options =>
-                {
-                    // Registrar o custom model binder para DateTime
-                    options.ModelBinderProviders.Insert(0, new DateTimeModelBinderProvider());
                 })
                 .AddJsonOptions(options =>
                 {
