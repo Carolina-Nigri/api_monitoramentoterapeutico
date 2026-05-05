@@ -17,7 +17,7 @@ namespace MonitoramentoTerapeutico.Controllers
     {
         private readonly IUsuariosAppService _usuariosAppService = usuariosAppService;
 
-        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [Authorize(Policy = Policies.TerapeutaPolicy)]
         [HttpPost("criar/{tipo}")]
         public async Task<IActionResult> CriarUsuarioPorTipo(
             [FromRoute] string tipo,
@@ -123,7 +123,7 @@ namespace MonitoramentoTerapeutico.Controllers
             return Ok(new { sucesso = true, existe });
         }
 
-        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [Authorize(Policy = Policies.TerapeutaPolicy)]
         [HttpDelete("deletar/{idUsuario}")]
         public async Task<IActionResult> DeletarUsuario([FromRoute] string idUsuario)
         {
