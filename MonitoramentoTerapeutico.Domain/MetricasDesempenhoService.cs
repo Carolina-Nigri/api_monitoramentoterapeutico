@@ -18,14 +18,14 @@ namespace MonitoramentoTerapeutico.Domain
         public async Task<string> CriarMetricaDesempenho(MetricaDesempenho metrica)
         {
             if (metrica == null)
-                return "Erro - Métrica está vazia";
+                return "Erro - Mï¿½trica estï¿½ vazia";
 
             if (string.IsNullOrWhiteSpace(metrica.PacienteId))
                 return "Erro - Id do paciente faltante";
 
             if (string.IsNullOrWhiteSpace(metrica.JogoId) &&
-                string.IsNullOrWhiteSpace(metrica.CategoriaHabilidade) )
-                return "Erro - Métrica precisa ter id do jogo ou da categoria";
+                string.IsNullOrWhiteSpace(metrica.CategoriaId) )
+                return "Erro - Mï¿½trica precisa ter id do jogo ou da categoria";
 
             if (metrica.Acertos < 0 || metrica.Oportunidades <= 0)
                 return "Erro - Quantidade de oportunidades ou de acertos menor que 0";
@@ -34,9 +34,9 @@ namespace MonitoramentoTerapeutico.Domain
                 return "Erro - Quantidade de acertos maior que a de oportunidades";
 
             if (metrica.DuracaoSessao < 0)
-                return "Erro - Duração da sessão menor que 0";
+                return "Erro - Duraï¿½ï¿½o da sessï¿½o menor que 0";
 
-            return await _repository.CriarMetricaDesempenhoAsync(metrica) ? null : "Erro - Não foi possível criar métrica";
+            return await _repository.CriarMetricaDesempenhoAsync(metrica) ? null : "Erro - Nï¿½o foi possï¿½vel criar mï¿½trica";
         }
 
         public async Task<List<MetricaDesempenho>> ListarMetricasDesempenhoPorPaciente(string pacienteId)

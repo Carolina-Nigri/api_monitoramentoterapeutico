@@ -14,12 +14,14 @@ namespace MonitoramentoTerapeutico.Domain.Models
         public string SenhaJogo { get; set; }
         public DateTime DataCadastro { get; set; }
         public bool Ativo { get; set; }
+        public bool UsarJogosDigitais { get; set; }
 
         public Paciente()
         {
             Id = Guid.NewGuid().ToString();
             DataCadastro = DateTime.UtcNow;
             Ativo = true;
+            UsarJogosDigitais = true;  // Padrão: habilitado
         }
     }
 }

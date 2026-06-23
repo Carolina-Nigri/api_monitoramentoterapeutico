@@ -18,11 +18,11 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.ClienteApiPolicy)]
         [HttpPost("criar")]
-        public async Task<IActionResult> CriarMetaTerapeutica([FromBody] MetricaDesempenhoDto metrica)
+        public async Task<IActionResult> CriarMetricaDesempenho([FromBody] MetricaDesempenhoDto metrica)
         {
             if (metrica == null)
             {
-                return BadRequest("Metrica de desempenho é obrigatória.");
+                return BadRequest("Metrica de desempenho ï¿½ obrigatï¿½ria.");
             }
 
             try
@@ -45,11 +45,11 @@ namespace MonitoramentoTerapeutico.Controllers
 
         [Authorize(Policy = Policies.UsuarioSitePolicy)]
         [HttpGet("listar")]
-        public async Task<IActionResult> ListarMetasTerapeuticasPorPaciente([FromQuery] string pacienteId)
+        public async Task<IActionResult> ListarMetricasDesempenhoPorPaciente([FromQuery] string pacienteId)
         {
             if (string.IsNullOrWhiteSpace(pacienteId))
             {
-                return BadRequest("ID do paciente é obrigatório.");
+                return BadRequest("ID do paciente ï¿½ obrigatï¿½rio.");
             }
 
             try

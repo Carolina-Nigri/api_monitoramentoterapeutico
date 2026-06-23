@@ -6,11 +6,21 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces
 {
     public interface IHabilidadesService
     {
+        #region Habilidade
+        Task<bool> CriarHabilidadeAsync(Habilidade habilidade);
+        Task<bool> AtualizarHabilidadeAsync(Habilidade habilidade);
+        Task<bool> DeletarHabilidadeAsync(string id, string protocoloId);
+        Task<Habilidade> ObterHabilidadePorIdAsync(string id, string protocoloId);
+        Task<List<Habilidade>> ListarHabilidadesPorProtocoloAsync(string protocoloId);
+        Task<List<Habilidade>> ListarHabilidadesPorCategoriaAsync(string categoriaId, string protocoloId);
         Task<List<Habilidade>> BuscarListaHabilidades();
+        #endregion
+
+        #region HabilidadeAvaliada
         Task SalvarListaHabilidadesAvaliadas(List<HabilidadeAvaliada> listaHabilidades);
-        Task<List<string>> ListarCategoriasHabilidades();
         Task<bool> DeletarTodasHabilidadesAvaliadasPorPacienteAsync(string pacienteId);
         Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorPacienteAsync(string pacienteId);
         Task<List<HabilidadeAvaliada>> BuscarHabilidadesAvaliadasPorSessaoAsync(string sessaoId);
-    }
+        #endregion
+   }
 }

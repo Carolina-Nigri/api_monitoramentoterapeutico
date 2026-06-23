@@ -28,6 +28,7 @@ namespace MonitoramentoTerapeutico.Application
         {
             var paciente = _mapper.Map<Paciente>(pacienteDto);
             paciente.Ativo = true;
+            paciente.UsarJogosDigitais = pacienteDto.UsarJogosDigitais;
             paciente.DataCadastro = DateTime.UtcNow;
             paciente.DataNascimento = DateUtils.FormatarDataNascimento(paciente.DataNascimento);
             var senhaJogo = $"{paciente.NomeUsuario}@123";
@@ -87,9 +88,9 @@ namespace MonitoramentoTerapeutico.Application
             return _mapper.Map<NivelDificuldadeDto>(nivel);
         }
 
-        public async Task<bool> DeletarNivelDificuldade(string pacienteId, string categoria)
+        public async Task<bool> DeletarNivelDificuldade(string pacienteId, string categoriaId)
         {
-            return await _pacientesService.DeletarNivelDificuldade(pacienteId, categoria);
+            return await _pacientesService.DeletarNivelDificuldade(pacienteId, categoriaId);
         }
     }
 }

@@ -20,6 +20,170 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
         private readonly ITwoWayConverter<HabilidadeEntity, Habilidade> _habilidadeConverter = habilidadeConverter;
         private readonly ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada> _habilidadeAvaliadaConverter = habilidadeAvaliadaConverter;
 
+        #region Habilidade
+        public async Task<bool> CriarHabilidadeAsync(Habilidade habilidade)
+        {
+            try
+            {
+                if (habilidade == null || string.IsNullOrWhiteSpace(habilidade.Id))
+                    return false;
+
+                var entity = _habilidadeConverter.Convert(habilidade);
+                await _database.InserirEntidadeAsync(nameof(HabilidadeEntity), entity);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "CriarHabilidadeAsync" },
+                        { "HabilidadeId", habilidade?.Id ?? "null" }
+                    });
+                throw new Exception("Erro ao criar habilidade.", ex);
+            }
+        }
+
+        public async Task<bool> AtualizarHabilidadeAsync(Habilidade habilidade)
+        {
+            try
+            {
+                if (habilidade == null || string.IsNullOrWhiteSpace(habilidade.Id))
+                    return false;
+
+                var entity = _habilidadeConverter.Convert(habilidade);
+                await _database.AtualizarEntidadeAsync(nameof(HabilidadeEntity), entity);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "AtualizarHabilidadeAsync" },
+                        { "HabilidadeId", habilidade?.Id ?? "null" }
+                    });
+                throw new Exception("Erro ao atualizar habilidade.", ex);
+            }
+        }
+
+        public async Task<bool> DeletarHabilidadeAsync(string id, string protocoloId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(protocoloId))
+                    return false;
+
+                await _database.DeletarEntidadeAsync(
+                    nameof(HabilidadeEntity),
+                    new HabilidadeEntity
+                    {
+                        PartitionKey = protocoloId,
+                        RowKey = id
+                    });
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "DeletarHabilidadeAsync" },
+                        { "HabilidadeId", id },
+                        { "ProtocoloId", protocoloId }
+                    });
+                throw new Exception("Erro ao deletar habilidade.", ex);
+            }
+        }
+
+        public async Task<Habilidade> ObterHabilidadePorIdAsync(string id, string protocoloId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(protocoloId))
+                    return null;
+
+                var entity = await _database.BuscarEntidadeAsync<HabilidadeEntity>(
+                    nameof(HabilidadeEntity),
+                    protocoloId,  // PartitionKey
+                    id);          // RowKey
+
+                return entity != null ? _habilidadeConverter.Convert(entity) : null;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "ObterHabilidadePorIdAsync" },
+                        { "HabilidadeId", id },
+                        { "ProtocoloId", protocoloId }
+                    });
+                throw new Exception("Erro ao obter habilidade.", ex);
+            }
+        }
+
+        public async Task<List<Habilidade>> ListarHabilidadesPorProtocoloAsync(string protocoloId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(protocoloId))
+                    return new List<Habilidade>();
+
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<HabilidadeEntity>(
+                    nameof(HabilidadeEntity),
+                    h => h.PartitionKey == protocoloId);
+
+                if (listaEntities == null || listaEntities.Count == 0)
+                    return new List<Habilidade>();
+
+                var habilidades = new List<Habilidade>();
+                listaEntities.ForEach(h => habilidades.Add(_habilidadeConverter.Convert(h)));
+                return habilidades;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "ListarHabilidadesPorProtocoloAsync" },
+                        { "ProtocoloId", protocoloId }
+                    });
+                throw new Exception("Erro ao listar habilidades por protocolo.", ex);
+            }
+        }
+
+        public async Task<List<Habilidade>> ListarHabilidadesPorCategoriaAsync(string categoriaId, string protocoloId)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(categoriaId) || string.IsNullOrWhiteSpace(protocoloId))
+                    return new List<Habilidade>();
+
+                var listaEntities = await _database.BuscarTodasEntidadesAsync<HabilidadeEntity>(
+                    nameof(HabilidadeEntity),
+                    h => h.PartitionKey == protocoloId && h.CategoriaId == categoriaId);
+
+                if (listaEntities == null || listaEntities.Count == 0)
+                    return new List<Habilidade>();
+
+                var habilidades = new List<Habilidade>();
+                listaEntities.ForEach(h => habilidades.Add(_habilidadeConverter.Convert(h)));
+                return habilidades;
+            }
+            catch (Exception ex)
+            {
+                _logger.RegistrarException(
+                    ex,
+                    new Dictionary<string, string> {
+                        { "Método", "ListarHabilidadesPorCategoriaAsync" },
+                        { "CategoriaId", categoriaId },
+                        { "ProtocoloId", protocoloId }
+                    });
+                throw new Exception("Erro ao listar habilidades por categoria.", ex);
+            }
+        }
+
         public async Task<List<Habilidade>> BuscarListaHabilidades()
         {
             try
@@ -48,7 +212,9 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao buscar lista de habilidades.", ex);
             }
         }
+        #endregion
 
+        #region HabilidadeAvaliada
         public async Task SalvarListaHabilidadesAvaliadas(List<HabilidadeAvaliada> listaHabilidades)
         {
             try
@@ -66,34 +232,6 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                             { "Método", "SalvarListaHabilidadesAvaliadas"}
                       });
                 throw new Exception("Erro ao salvar lista de habilidades avaliadas.", ex);
-            }
-        }
-
-        public async Task<List<string>> BuscarListaCategoriasHabilidadesAsync()
-        {
-            try
-            {
-                var categorias = await _database.BuscarValoresDistintosAsync<HabilidadeEntity>(
-                    typeof(HabilidadeEntity).Name,
-                    "RowKey"
-                );
-
-                if (categorias == null || categorias.Count == 0)
-                {
-                    return [];
-                }
-
-                return categorias;
-            }
-            catch (Exception ex)
-            {
-                _logger.RegistrarException(
-                    ex,
-                    new Dictionary<string, string> {
-                        { "Método", "BuscarCategoriasHabilidadesAsync"}
-                    });
-
-                throw new Exception("Erro ao buscar categorias de habilidades.", ex);
             }
         }
 
@@ -188,5 +326,6 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                 throw new Exception("Erro ao buscar habilidades avaliadas por paciente.", ex);
             }
         }
+        #endregion
     }
 }

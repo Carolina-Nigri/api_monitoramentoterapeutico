@@ -15,6 +15,8 @@ using MonitoramentoTerapeutico.Shared.Interfaces;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using static MonitoramentoTerapeutico.Shared.AppConstants;
 
 namespace MonitoramentoTerapeutico
@@ -46,7 +48,18 @@ namespace MonitoramentoTerapeutico
                 });
             });
 
-            services.AddControllers();
+            services.AddControllers()
+                .ConfigureApiBehaviorOptions(options =>
+                {
+                    // Customizar comportamento do modelo para garantir JSON correto
+                })
+                .AddJsonOptions(options =>
+                {
+                    // Usar camelCase para propriedades JSON (compatível com JavaScript/TypeScript)
+                    options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+                    options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
+                });
+            
             services.AddEndpointsApiExplorer();
             
             // Configuração do Swagger com suporte a JWT
@@ -131,7 +144,7 @@ namespace MonitoramentoTerapeutico
                             .RequireClaim(ClaimTypes.Role, TipoUsuario.Terapeuta, TipoUsuario.Administrador))
                 .AddPolicy(Policies.ProfissionalTerapeuticoPolicy, policy =>
                     policy.RequireClaim(GruposToken.GrupoClaimName, GruposToken.Usuario)
-                            .RequireClaim(ClaimTypes.Role, TipoUsuario.Assistente, TipoUsuario.Terapeuta, TipoUsuario.Administrador)); 
+                            .RequireClaim(ClaimTypes.Role, TipoUsuario.Assistente, TipoUsuario.Terapeuta, TipoUsuario.Administrador, TipoUsuario.Cuidador)); 
         }
 
         // Aqui você configura o container do Autofac

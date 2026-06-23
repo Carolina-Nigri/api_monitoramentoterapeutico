@@ -1,7 +1,5 @@
 # Monitoramento Terapêutico API
 
-API ASP.NET Core para monitoramento de pacientes e acompanhamento terapêutico, com arquitetura em camadas (Controllers, Application, Domain, Infrastructure) e integração com Azure Key Vault para gerenciamento seguro de configurações.
-
 ## Requisitos de Instalação
 
 ### .NET
@@ -59,12 +57,7 @@ dotnet build
 dotnet run
 ```
 
-## Desenvolvimento
+## Documentação
 
-### Executar Testes
-
-```powershell
-cd ..
-cd MonitoramentoTerapeutico.Tests
-dotnet test
-```
+- [Documentação do sistema (base)](DOCUMENTACAO_BASE.md)
+- [Alterações feitas posteriormente](CHANGELOG.md)

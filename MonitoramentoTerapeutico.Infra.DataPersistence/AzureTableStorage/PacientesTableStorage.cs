@@ -386,13 +386,13 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                     new Dictionary<string, string> {
                         { "Método", "CriarNivelDificuldadeAsync" },
                         { "PacienteId", nivelDificuldade.PacienteId },
-                        { "Categoria", nivelDificuldade.Categoria }
+                        { "CategoriaId", nivelDificuldade.CategoriaId }
                     });
                 throw new Exception("Erro ao criar nível de dificuldade.", ex);
             }
         }
 
-        public async Task<bool> DeletarNivelDificuldadeAsync(string pacienteId, string categoria)
+        public async Task<bool> DeletarNivelDificuldadeAsync(string pacienteId, string categoriaId)
         {
             try
             {
@@ -401,7 +401,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                     new NivelDificuldadeEntity
                     {
                         PartitionKey = pacienteId,
-                        RowKey = categoria
+                        RowKey = categoriaId
                     });
                 return true;
             }
@@ -412,7 +412,7 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage
                     new Dictionary<string, string> {
                         { "Método", "DeletarNivelDificuldadeAsync" },
                         { "PacienteId", pacienteId },
-                        { "Categoria", categoria }
+                        { "CategoriaId", categoriaId }
                     });
                 throw new Exception("Erro ao deletar nível de dificuldade.", ex);
             }

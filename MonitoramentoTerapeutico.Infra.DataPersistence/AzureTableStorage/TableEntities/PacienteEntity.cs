@@ -18,5 +18,6 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Table
         public string SenhaJogo { get; set; }
         public DateTime DataCadastro { get; set; }
         public bool Ativo { get; set; }
+        public bool UsarJogosDigitais { get; set; }
     }
 }

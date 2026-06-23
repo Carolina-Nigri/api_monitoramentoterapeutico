@@ -16,13 +16,13 @@ namespace MonitoramentoTerapeutico.Controllers
     {
         private readonly IMetasTerapeuticasAppService _metasTerapeuticasAppService = metasTerapeuticasAppService;
 
-        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [Authorize(Policy = Policies.TerapeutaPolicy)]
         [HttpPost("criar")]
         public async Task<IActionResult> CriarMetaTerapeutica([FromBody] MetaTerapeuticaDto meta)
         {
             if (meta == null)
             {
-                return BadRequest("Meta terapêutica é obrigatória.");
+                return BadRequest("Meta terapï¿½utica ï¿½ obrigatï¿½ria.");
             }
 
             try
@@ -34,7 +34,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
                 else
                 {
-                    return BadRequest("Não foi possível criar a meta terapêutica.");
+                    return BadRequest("Nï¿½o foi possï¿½vel criar a meta terapï¿½utica.");
                 }
             }
             catch (Exception ex)
@@ -43,23 +43,23 @@ namespace MonitoramentoTerapeutico.Controllers
             }
         }
 
-        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [Authorize(Policy = Policies.TerapeutaPolicy)]
         [HttpPut("atualizar")]
         public async Task<IActionResult> AtualizarMetaTerapeutica([FromBody] MetaTerapeuticaDto meta)
         {
             if (meta == null)
             {
-                return BadRequest("Meta terapêutica é obrigatória.");
+                return BadRequest("Meta terapï¿½utica ï¿½ obrigatï¿½ria.");
             }
 
             if (string.IsNullOrWhiteSpace(meta.Id))
             {
-                return BadRequest("ID da meta terapêutica é obrigatório para atualização.");
+                return BadRequest("ID da meta terapï¿½utica ï¿½ obrigatï¿½rio para atualizaï¿½ï¿½o.");
             }
 
             if (string.IsNullOrWhiteSpace(meta.PacienteId))
             {
-                return BadRequest("ID do paciente é obrigatório para atualização.");
+                return BadRequest("ID do paciente ï¿½ obrigatï¿½rio para atualizaï¿½ï¿½o.");
             }
 
             try
@@ -71,7 +71,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
                 else
                 {
-                    return BadRequest("Não foi possível atualizar a meta terapêutica.");
+                    return BadRequest("Nï¿½o foi possï¿½vel atualizar a meta terapï¿½utica.");
                 }
             }
             catch (Exception ex)
@@ -80,18 +80,18 @@ namespace MonitoramentoTerapeutico.Controllers
             }
         }
 
-        [Authorize(Policy = Policies.ProfissionalTerapeuticoPolicy)]
+        [Authorize(Policy = Policies.TerapeutaPolicy)]
         [HttpDelete("deletar")]
         public async Task<IActionResult> DeletarMetaTerapeutica([FromQuery] string id, [FromQuery] string pacienteId)
         {
             if (string.IsNullOrWhiteSpace(id))
             {
-                return BadRequest("ID da meta terapêutica é obrigatório.");
+                return BadRequest("ID da meta terapï¿½utica ï¿½ obrigatï¿½rio.");
             }
 
             if (string.IsNullOrWhiteSpace(pacienteId))
             {
-                return BadRequest("ID do paciente é obrigatório.");
+                return BadRequest("ID do paciente ï¿½ obrigatï¿½rio.");
             }
 
             try
@@ -103,7 +103,7 @@ namespace MonitoramentoTerapeutico.Controllers
                 }
                 else
                 {
-                    return BadRequest("Não foi possível deletar a meta terapêutica.");
+                    return BadRequest("Nï¿½o foi possï¿½vel deletar a meta terapï¿½utica.");
                 }
             }
             catch (Exception ex)
@@ -118,7 +118,7 @@ namespace MonitoramentoTerapeutico.Controllers
         {
             if (string.IsNullOrWhiteSpace(pacienteId))
             {
-                return BadRequest("ID do paciente é obrigatório.");
+                return BadRequest("ID do paciente ï¿½ obrigatï¿½rio.");
             }
 
             try

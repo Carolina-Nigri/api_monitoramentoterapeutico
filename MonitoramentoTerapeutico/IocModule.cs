@@ -29,6 +29,8 @@ namespace MonitoramentoTerapeutico
 
         private static void ConfigurarInjecoesApplicationLayer(ContainerBuilder builder)
         {
+            builder.RegisterType<ProtocoloIntervencaoAppService>().As<IProtocoloIntervencaoAppService>();
+            builder.RegisterType<CategoriaAppService>().As<ICategoriaAppService>();
             builder.RegisterType<HabilidadesAppService>().As<IHabilidadesAppService>();
             builder.RegisterType<SessaoInterativaAppService>().As<ISessaoInterativaAppService>();
             builder.RegisterType<UsuariosAppService>().As<IUsuariosAppService>();
@@ -37,11 +39,14 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<PacientesAppService>().As<IPacientesAppService>();
             builder.RegisterType<MetasTerapeuticasAppService>().As<IMetasTerapeuticasAppService>();
             builder.RegisterType<MetricasDesempenhoAppService>().As<IMetricasDesempenhoAppService>();
+            builder.RegisterType<ObservacaoFamiliarAppService>().As<IObservacaoFamiliarAppService>();
         }
 
         private static void ConfigurarInjecoesDomainLayer(ContainerBuilder builder)
         {
             // Repositories
+            builder.RegisterType<ProtocoloIntervencaoTableStorage>().As<IProtocoloIntervencaoRepository>();
+            builder.RegisterType<CategoriaTableStorage>().As<ICategoriaRepository>();
             builder.RegisterType<HabilidadesTableStorage>().As<IHabilidadesRepository>();
             builder.RegisterType<SessaoInterativaTableStorage>().As<ISessaoInterativaRepository>();
             builder.RegisterType<UsuariosTableStorage>().As<IUsuariosRepository>();
@@ -49,8 +54,11 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<PacientesTableStorage>().As<IPacientesRepository>();
             builder.RegisterType<MetasTerapeuticasTableStorage>().As<IMetasTerapeuticasRepository>();
             builder.RegisterType<MetricasDesempenhoTableStorage>().As<IMetricasDesempenhoRepository>();
+            builder.RegisterType<ObservacaoFamiliarTableStorage>().As<IObservacaoFamiliarRepository>();
 
             // Services
+            builder.RegisterType<ProtocoloIntervencaoService>().As<IProtocoloIntervencaoService>();
+            builder.RegisterType<CategoriaService>().As<ICategoriaService>();
             builder.RegisterType<HabilidadesService>().As<IHabilidadesService>();
             builder.RegisterType<SessaoInterativaService>().As<ISessaoInterativaService>();
             builder.RegisterType<UsuariosService>().As<IUsuariosService>();
@@ -59,6 +67,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<PacientesService>().As<IPacientesService>();
             builder.RegisterType<MetasTerapeuticasService>().As<IMetasTerapeuticasService>();
             builder.RegisterType<MetricasDesempenhoService>().As<IMetricasDesempenhoService>();
+            builder.RegisterType<ObservacaoFamiliarService>().As<IObservacaoFamiliarService>();
         }
 
         private static void ConfigurarInjecoesDataPersistence(ContainerBuilder builder)
@@ -74,6 +83,9 @@ namespace MonitoramentoTerapeutico
 
             builder.RegisterType<AzureTableFactory>().As<IAzureTableFactory>();
             builder.RegisterType<AzureTableDatabase>().As<IAzureTableDatabase>();
+            
+            builder.RegisterType<ProtocoloIntervencaoEntityConverter>().As<ITwoWayConverter<ProtocoloIntervencaoEntity, ProtocoloIntervencao>>();
+            builder.RegisterType<CategoriaEntityConverter>().As<ITwoWayConverter<CategoriaEntity, Categoria>>();
             builder.RegisterType<HabilidadeEntityConverter>().As<ITwoWayConverter<HabilidadeEntity, Habilidade>>();
             builder.RegisterType<SessaoInterativaEntityConverter>().As<ITwoWayConverter<SessaoInterativaEntity, SessaoInterativa>>();
             builder.RegisterType<HabilidadeAvaliadaEntityConverter>().As<ITwoWayConverter<HabilidadeAvaliadaEntity, HabilidadeAvaliada>>();
@@ -82,6 +94,7 @@ namespace MonitoramentoTerapeutico
             builder.RegisterType<PacienteEntityConverter>().As<ITwoWayConverter<PacienteEntity, Paciente>>();
             builder.RegisterType<MetaTerapeuticaEntityConverter>().As<ITwoWayConverter<MetaTerapeuticaEntity, MetaTerapeutica>>();
             builder.RegisterType<MetricaDesempenhoEntityConverter>().As<ITwoWayConverter<MetricaDesempenhoEntity, MetricaDesempenho>>();
+            builder.RegisterType<ObservacaoFamiliarEntityConverter>().As<ITwoWayConverter<ObservacaoFamiliarEntity, ObservacaoFamiliar>>();
         }
 
         private static void ConfigurarInjecoesShared(ContainerBuilder builder)

@@ -28,5 +28,8 @@ namespace MonitoramentoTerapeutico.Application.DTOs
         
         [JsonPropertyName("data_cadastro")]
         public DateTime DataCadastro { get; set; }
+        
+        [JsonPropertyName("usar_jogos_digitais")]
+        public bool UsarJogosDigitais { get; set; }
     }
 }

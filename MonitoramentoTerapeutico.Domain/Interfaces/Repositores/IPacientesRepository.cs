@@ -20,7 +20,7 @@ namespace MonitoramentoTerapeutico.Domain.Interfaces.Repositores
         Task<bool> RemoverCuidadorDePacienteAsync(string cuidadorId, string pacienteId);
         Task<List<NivelDificuldade>> ObterNiveisDificuldadePorPacienteAsync(string pacienteId);
         Task<NivelDificuldade> CriarOuAtualizarNivelDificuldadeAsync(NivelDificuldade nivelDificuldade);
-        Task<bool> DeletarNivelDificuldadeAsync(string pacienteId, string categoria);
+        Task<bool> DeletarNivelDificuldadeAsync(string pacienteId, string categoriaId);
         Task<bool> DeletarTodasRelacoesCuidadorPacienteAsync(string pacienteId);
         Task<bool> DeletarTodosNiveisDificuldadePorPacienteAsync(string pacienteId);
     }

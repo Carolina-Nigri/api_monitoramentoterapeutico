@@ -9,6 +9,9 @@ namespace MonitoramentoTerapeutico.Application
     {
         public ApplicationProfile()
         {
+            CreateMap<ProtocoloIntervencaoDto, ProtocoloIntervencao>(MemberList.Destination).ReverseMap();
+            CreateMap<CategoriaDto, Categoria>(MemberList.Destination).ReverseMap();
+            CreateMap<HabilidadeDto, Habilidade>(MemberList.Destination).ReverseMap();
             CreateMap<UsuarioDto, Usuario>(MemberList.Destination).ReverseMap();
             CreateMap<PacienteDto, Paciente>(MemberList.Destination)
                 .ForMember(dest => dest.DataNascimento, opt =>

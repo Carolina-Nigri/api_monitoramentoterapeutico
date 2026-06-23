@@ -11,7 +11,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
             return new NivelDificuldade
             {
                 PacienteId = source.PartitionKey,
-                Categoria = source.RowKey,
+                CategoriaId = source.RowKey,
+                ProtocoloId = source.ProtocoloId,
                 Nivel = source.Nivel
             };
         }
@@ -21,7 +22,8 @@ namespace MonitoramentoTerapeutico.Infra.DataPersistence.AzureTableStorage.Conve
             return new NivelDificuldadeEntity
             {
                 PartitionKey = source.PacienteId,
-                RowKey = source.Categoria,
+                RowKey = source.CategoriaId,
+                ProtocoloId = source.ProtocoloId,
                 Nivel = source.Nivel
             };
         }
